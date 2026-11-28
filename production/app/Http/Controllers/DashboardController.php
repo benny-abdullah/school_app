@@ -269,15 +269,11 @@ class DashboardController extends Controller
             ->where('nisn', $studentNisn)
             ->first();
 
-        // Fallback jika belum terikat
+        // Cari berdasarkan kaitan nama jika nisn belum diset
         if (!$student && isset($user->additional_info['student_name'])) {
             $student = Student::with(['classroom', 'todayAttendance.operator'])
                 ->where('name', $user->additional_info['student_name'])
                 ->first();
-        }
-
-        if (!$student) {
-            $student = Student::with(['classroom', 'todayAttendance.operator'])->first();
         }
 
         $studentName = $student?->name ?? 'Ananda';

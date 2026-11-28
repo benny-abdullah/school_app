@@ -36,24 +36,25 @@ class ProfileController extends Controller
                 'tugas'    => 'Pengelolaan Data Pokok Siswa, 29 Rombel, Cetak Kartu CR-80 & Scanner',
             ];
         } elseif ($user->isGuru()) {
-            $classroomCode = $user->additional_info['classroom'] ?? '5A';
-            $classroom = Classroom::where('code', $classroomCode)->first();
+            $classroom = $user->homeroomClassroom 
+                ?? (isset($user->additional_info['classroom']) ? Classroom::where('code', $user->additional_info['classroom'])->first() : null);
+            $classroomCode = $classroom?->code ?? ($user->additional_info['classroom'] ?? null);
             $roleData = [
                 'instansi'       => 'SDN Kebonagung Kota Pasuruan',
-                'jabatan'        => 'Guru Kelas / Wali Kelas ' . $classroomCode,
+                'jabatan'        => $classroomCode ? ('Guru Kelas / Wali Kelas ' . $classroomCode) : 'Guru Pengajar',
                 'classroom'      => $classroom,
-                'total_students' => $classroom?->total_students ?? 30,
+                'total_students' => $classroom?->total_students ?? 0,
             ];
         } elseif ($user->isOrangTua()) {
-            $studentNisn = $user->nisn ?? $user->additional_info['student_nisn'] ?? '0081234567';
-            $student = Student::with('classroom')->where('nisn', $studentNisn)->first();
+            $studentNisn = $user->nisn ?? ($user->additional_info['student_nisn'] ?? null);
+            $student = $studentNisn ? Student::with('classroom')->where('nisn', $studentNisn)->first() : null;
             $roleData = [
                 'student'         => $student,
-                'student_name'    => $student?->name ?? ($user->additional_info['student_name'] ?? 'Ahmad Rifai'),
-                'student_nisn'    => $studentNisn,
-                'student_class'   => $student?->classroom?->code ?? ($user->additional_info['classroom'] ?? '5A'),
-                'relation'        => $user->additional_info['relation'] ?? 'Orang Tua Kandung',
-                'address'         => $student?->address ?? ($user->additional_info['address'] ?? 'Kota Pasuruan'),
+                'student_name'    => $student?->name ?? ($user->additional_info['student_name'] ?? '-'),
+                'student_nisn'    => $studentNisn ?? '-',
+                'student_class'   => $student?->classroom?->code ?? ($user->additional_info['classroom'] ?? '-'),
+                'relation'        => $user->additional_info['relation'] ?? 'Orang Tua / Wali Murid',
+                'address'         => $student?->address ?? ($user->additional_info['address'] ?? '-'),
             ];
         }
 

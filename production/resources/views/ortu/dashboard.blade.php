@@ -33,6 +33,18 @@
         </div>
     </div>
 
+    @if(!$student)
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-amber-900 flex items-start sm:items-center gap-3.5 shadow-xs">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700 flex-shrink-0 text-lg">
+                <i class="bi bi-info-circle-fill"></i>
+            </div>
+            <div class="flex-1 text-xs">
+                <div class="font-bold text-amber-950 text-sm">Akun Wali Murid Belum Ditautkan ke Data Siswa</div>
+                <div class="text-amber-800 mt-0.5">Akun Anda saat ini belum terhubung dengan nomor induk siswa (NISN) di database sekolah SDN Kebonagung. Silakan hubungi petugas Tata Usaha / Operator Sekolah untuk menghubungkan profil ananda Anda.</div>
+            </div>
+        </div>
+    @endif
+
     <!-- Student Attendance Status Today & Digital ID Card Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Status Kehadiran Hari Ini (2 Cols) -->
@@ -119,7 +131,7 @@
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <div>Wali Kelas: <span class="font-bold text-slate-800">{{ $classroom->homeroom_teacher ?? '-' }}</span> (Kelas {{ $classroomCode }})</div>
+                    <div>Wali Kelas: <span class="font-bold text-slate-800">{{ $classroom?->homeroom_teacher ?? '-' }}</span> (Kelas {{ $classroomCode }})</div>
                     <div class="text-emerald-700 font-semibold flex items-center gap-1">
                         <i class="bi bi-shield-check"></i> Basis Data Relasional Terverifikasi
                     </div>

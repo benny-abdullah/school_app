@@ -193,6 +193,7 @@ Fokus: Pembangunan mesin scanner presensi gerbang, WebRTC kamera HP, dan otomati
   - [x] Modal Catat Presensi Manual: Input izin/sakit/alpa secara langsung oleh Operator/Admin
   - [x] Ekspor Laporan Presensi Resmi: Unduh Excel (.xlsx) dan Cetak PDF Kop Surat SDN Kebonagung
   - [x] Sinkronisasi Presensi Dasbor Guru: Data kehadiran kelas binaan 100% dinamis terhubung ke database `attendances` (menghapus mapping mock statis)
+  - [x] Audit Higienitas Data & Zero Dummy: Pembersihan data uji coba dari basis data MySQL (`attendances`, `student_permissions`, `activity_logs`) dan penghapusan total fallback dummy statis pada controller (`DashboardController`, `ProfileController`, `StudentPermissionController`) serta `AiStudentAnalysisService`
 
 ---
 

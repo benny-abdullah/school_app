@@ -172,11 +172,17 @@ class AiStudentAnalysisService
                 return "Terdeteksi **{$late} siswa** memerlukan perhatian kedisiplinan hari ini:\n{$list}\n\n**Rekomendasi Pedagogik**: Wali kelas disarankan melakukan dialog empatik saat jam istirahat untuk mengidentifikasi kendala transportasi atau jam tidur siswa di rumah.";
 
             case 'draft_sp':
-                $firstLate = $ctx['late_students'][0] ?? ['nama' => 'Ahmad Rifai', 'kelas' => '5A', 'nisn' => '0081234567'];
+                if (empty($ctx['late_students'])) {
+                    return "ℹ️ **INFORMASI**: Tidak ada siswa yang tercatat terlambat gerbang pada hari ini. Draf Surat Pemberitahuan Kedisiplinan (SP) hanya dapat diterbitkan apabila terdapat siswa dengan catatan keterlambatan jam masuk sekolah.";
+                }
+                $firstLate = $ctx['late_students'][0];
                 return "📄 **DRAF SURAT PEMBERITAHUAN KEDISIPLINAN (SP-1)**\n\nNomor: 421.2/SP-01/SDN.KBG/" . date('Y') . "\nKepada Yth. Orang Tua / Wali dari: **{$firstLate['nama']}** (NISN: {$firstLate['nisn']})\nKelas: {$firstLate['kelas']} UPTD SDN Kebonagung\n\nDengan hormat, kami menginformasikan catatan keterlambatan tap gerbang ananda. Kami mengharapkan kerja sama Bapak/Ibu untuk mendampingi ananda hadir sebelum pukul 07:00 WIB demi kelancaran kegiatan belajar mengajar.";
 
             case 'draft_wa':
-                $firstLate = $ctx['late_students'][0] ?? ['nama' => 'Ahmad Rifai', 'kelas' => '5A'];
+                if (empty($ctx['late_students'])) {
+                    return "ℹ️ **INFORMASI**: Tidak ada siswa yang tercatat terlambat hari ini. Seluruh siswa terpantau hadir tepat waktu atau belum ada rekaman keterlambatan gerbang.";
+                }
+                $firstLate = $ctx['late_students'][0];
                 return "💬 **DRAF PESAN WHATSAPP SANTUN WALI KELAS**\n\n*Assalamu'alaikum Wr. Wb. Selamat siang Bapak/Ibu wali dari Ananda {$firstLate['nama']} (Kelas {$firstLate['kelas']}).*\n\nSemoga Bapak/Ibu sekeluarga senantiasa sehat. Kami dari pihak sekolah izin mengabarkan bahwa ananda hari ini tiba di sekolah dengan catatan keterlambatan gerbang. Mohon bantuan Bapak/Ibu di rumah agar ananda dapat berangkat lebih awal esok pagi ya. Terima kasih banyak atas perhatian dan kerja samanya. 🙏";
 
             case 'pedagogic':

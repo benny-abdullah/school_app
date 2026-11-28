@@ -117,7 +117,7 @@ class StudentPermissionController extends Controller
     {
         $user = Auth::user();
         $classroom = $user->homeroomClassroom 
-            ?? Classroom::where('code', $user->additional_info['classroom'] ?? '5A')->first();
+            ?? (isset($user->additional_info['classroom']) ? Classroom::where('code', $user->additional_info['classroom'])->first() : null);
 
         $selectedStatus = $request->get('status', 'all');
 
@@ -277,7 +277,7 @@ class StudentPermissionController extends Controller
 
         // Jika wali kelas, batasi hanya kelas asuhannya
         if (Auth::user()->isGuru()) {
-            $classroom = Auth::user()->homeroomClassroom ?? Classroom::where('code', Auth::user()->additional_info['classroom'] ?? '5A')->first();
+            $classroom = Auth::user()->homeroomClassroom ?? (isset(Auth::user()->additional_info['classroom']) ? Classroom::where('code', Auth::user()->additional_info['classroom'])->first() : null);
             $filters['classroom_id'] = $classroom?->id ?? 'none';
         }
 
@@ -348,7 +348,7 @@ class StudentPermissionController extends Controller
         ];
 
         if (Auth::user()->isGuru()) {
-            $classroom = Auth::user()->homeroomClassroom ?? Classroom::where('code', Auth::user()->additional_info['classroom'] ?? '5A')->first();
+            $classroom = Auth::user()->homeroomClassroom ?? (isset(Auth::user()->additional_info['classroom']) ? Classroom::where('code', Auth::user()->additional_info['classroom'])->first() : null);
             $filters['classroom_id'] = $classroom?->id ?? 'none';
         }
 
