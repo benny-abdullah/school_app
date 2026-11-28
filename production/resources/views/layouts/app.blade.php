@@ -202,6 +202,16 @@
                         <span class="sidebar-text">Gate Pass (Izin Keluar)</span>
                         <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Pass</span>
                     </a>
+                    <a href="{{ route('extracurriculars.index') }}" class="nav-link {{ request()->routeIs('extracurriculars.*') ? 'active' : '' }}">
+                        <i class="bi bi-stars text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Ekstrakurikuler</span>
+                        @php $sidebarPendingEkskul = \App\Models\ExtracurricularEnrollment::where('homeroom_status', 'approved')->where('admin_status', 'pending')->count(); @endphp
+                        @if($sidebarPendingEkskul > 0)
+                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingEkskul }} Sah</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Ekskul</span>
+                        @endif
+                    </a>
                     <a href="{{ route('scanner.index') }}" class="nav-link {{ request()->routeIs('scanner.*') ? 'active' : '' }}">
                         <i class="bi bi-upc-scan text-base mr-3 text-emerald-500"></i>
                         <span class="sidebar-text">Scanner Gerbang</span>
@@ -288,6 +298,16 @@
                         <span class="sidebar-text">Gate Pass (Izin Keluar)</span>
                         <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Pass</span>
                     </a>
+                    <a href="{{ route('extracurriculars.index') }}" class="nav-link {{ request()->routeIs('extracurriculars.*') ? 'active' : '' }}">
+                        <i class="bi bi-stars text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Ekstrakurikuler</span>
+                        @php $sidebarPendingEkskul = \App\Models\ExtracurricularEnrollment::where('homeroom_status', 'approved')->where('admin_status', 'pending')->count(); @endphp
+                        @if($sidebarPendingEkskul > 0)
+                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingEkskul }} Sah</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Ekskul</span>
+                        @endif
+                    </a>
                     <a href="{{ route('scanner.index') }}" class="nav-link {{ request()->routeIs('scanner.*') ? 'active' : '' }}">
                         <i class="bi bi-upc-scan text-base mr-3 text-emerald-500"></i>
                         <span class="sidebar-text">Scanner Gerbang</span>
@@ -352,6 +372,19 @@
                         <span class="sidebar-text">Gate Pass (Izin Keluar)</span>
                         <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Pass</span>
                     </a>
+                    <a href="{{ route('guru.extracurriculars.index') }}" class="nav-link {{ request()->routeIs('guru.extracurriculars.*') ? 'active' : '' }}">
+                        <i class="bi bi-stars text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Verifikasi Ekskul Siswa</span>
+                        @php 
+                            $guruClassIdEks = Auth::user()->homeroomClassroom?->id ?? \App\Models\Classroom::where('code', Auth::user()->additional_info['classroom'] ?? '5A')->value('id');
+                            $sidebarGuruPendingEks = \App\Models\ExtracurricularEnrollment::whereHas('student', fn($q) => $q->where('classroom_id', $guruClassIdEks))->where('homeroom_status', 'pending')->count();
+                        @endphp
+                        @if($sidebarGuruPendingEks > 0)
+                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarGuruPendingEks }} Pnd</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Ekskul</span>
+                        @endif
+                    </a>
 
                 @elseif(Auth::user()->isOrangTua())
                     <!-- Menu Orang Tua -->
@@ -382,6 +415,11 @@
                         <i class="bi bi-file-earmark-medical text-base mr-3 text-purple-500"></i>
                         <span class="sidebar-text">Pengajuan Izin / Sakit</span>
                         <span class="ml-auto text-[10px] bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full font-bold">Aktif</span>
+                    </a>
+                    <a href="{{ route('ortu.extracurriculars.index') }}" class="nav-link {{ request()->routeIs('ortu.extracurriculars.*') ? 'active' : '' }}">
+                        <i class="bi bi-stars text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Ekstrakurikuler Anak</span>
+                        <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Minat</span>
                     </a>
                     <a href="{{ route('ortu.complaints.index') }}" class="nav-link {{ request()->routeIs('ortu.complaints.*') ? 'active' : '' }}">
                         <i class="bi bi-shield-lock-fill text-base mr-3 text-rose-600"></i>

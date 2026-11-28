@@ -69,6 +69,14 @@ class Student extends Model
     }
 
     /**
+     * Relasi ke Pendaftaran Ekstrakurikuler Siswa
+     */
+    public function extracurricularEnrollments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ExtracurricularEnrollment::class);
+    }
+
+    /**
      * Relasi ke Catatan Prestasi & Apresiasi Karakter Siswa
      */
     public function merits(): \Illuminate\Database\Eloquent\Relations\HasMany

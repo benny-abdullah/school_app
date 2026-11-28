@@ -142,6 +142,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Relasi ke Pendaftaran Ekskul yang Diajukan Orang Tua
+     */
+    public function submittedExtracurricularEnrollments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ExtracurricularEnrollment::class, 'parent_user_id');
+    }
+
+    /**
      * URL Avatar Foto Profil
      */
     public function getAvatarUrlAttribute(): ?string

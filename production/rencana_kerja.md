@@ -283,6 +283,21 @@ Fokus: Penegakan tata tertib humanis, pengelolaan master aturan tatib, pencatata
   - [x] Lembar Surat Jalan Gate Pass Cetak / Pratinjau Digital Kop Surat SDN Kebonagung
   - [x] Modul Konfirmasi 1-Klik Pos Satpam Gerbang: Buka gerbang & catat jam riil kepulangan siswa
   - [x] Ekspor Laporan Rekapitulasi Gate Pass harian format Excel (.xlsx) dan Dokumen Resmi PDF Kop Sekolah
+- [x] **6.8 Modul Manajemen Ekstrakurikuler, Pendaftaran Orang Tua & Presensi Sesi Latihan Multi-Role**
+  - [x] Skema 4 Tabel Relasional: `extracurriculars` (master program), `extracurricular_enrollments` (usulan & pengesahan berjenjang), `extracurricular_sessions` (agenda & jurnal sesi latihan), dan `extracurricular_attendances` (lembar absensi per sesi)
+  - [x] Model Eloquent: `Extracurricular`, `ExtracurricularEnrollment`, `ExtracurricularSession`, `ExtracurricularAttendance` dengan relasi lengkap ke `Student` dan `User`
+  - [x] Master CRUD Ekstrakurikuler (Role Admin & Operator): Kode unik, nama ekskul, kategori (Olahraga, Seni Budaya, Pramuka, Keagamaan, Sains), pembina/pelatih & narahubung WA, hari, jam, lokasi, kuota kapasitas, dan kriteria jenjang kelas sasaran (min/max grade)
+  - [x] Portal Pendaftaran Mandiri Orang Tua (Role Orang Tua - Strict Zero-IDOR): Katalog program yang dibuka sesuai tingkat kelas ananda, pantauan kuota kursi tersisa, formulir pengajuan dengan catatan minat anak, dan pembatalan usulan sebelum disahkan
+  - [x] Hierarki Persetujuan 2 Tingkat (Two-Tier Approval System):
+    - [x] **Tahap 1 (Wali Kelas / Guru)**: Verifikasi kelayakan minat dan jadwal ananda khusus rombel binaannya sendiri (Strict Zero-IDOR isolation)
+    - [x] **Tahap 2 (Kepala Sekolah / Admin)**: Pengesahan resmi pendaftaran peserta didik dan penguncian kuota kursi resmi
+    - [x] **Monitoring Operator**: Pengawasan seluruh usulan dari 28 rombel (1A - 6E), rekapitulasi kuota, dan ekspor data
+  - [x] Manajemen Sesi Latihan & Presensi Digital (Role Operator & Admin):
+    - [x] Pembuatan sesi latihan rutin / tambahan: tanggal, jam mulai/selesai, instruktur yang hadir, dan jurnal materi latihan
+    - [x] Otomatisasi lembar presensi: seluruh siswa terdaftar resmi ('approved') otomatis dibuatkan entri presensi default 'Hadir'
+    - [x] Tombol 1-Klik "Set Semua Hadir" dan toggle cepat status kehadiran (Hadir, Sakit, Izin, Alpa) dengan kartu KPI dinamis
+    - [x] Fitur Pemindai Cepat Barcode / RFID Tap: scan barcode kartu siswa atau ketik NISN dengan submit instan AJAX dan audio synthesizer chime
+  - [x] Ekspor Laporan & Berita Acara Resmi: Unduh daftar peserta resmi format Excel (.xlsx), Cetak PDF Rekapitulasi Roster Kop Surat SDN Kebonagung, dan Cetak Berita Acara Presensi Sesi Latihan PDF Kop Surat
 
 ---
 
@@ -390,7 +405,7 @@ Fokus: Penerapan sistem di server produksi dan serah terima operasional.
 | **Tahap 3** | Autentikasi Modern, RBAC & Clean White Shell | ✅ Selesai (100%) |
 | **Tahap 4** | Presensi Gerbang 3-Mode & Pemindai Kamera HP | ✅ Selesai (100%) |
 | **Tahap 5** | Direktori Siswa & Cetak Kartu Pelajar ISO CR-80 | ✅ Selesai (100%) |
-| **Tahap 6** | Kesiswaan, Tatib, Prestasi, Izin, Gate Passes & Pengaduan | ⚡ Selesai (95%) |
+| **Tahap 6** | Kesiswaan, Tatib, Prestasi, Izin, Gate Passes, Pengaduan & Ekstrakurikuler | ✅ Selesai (100%) |
 | **Tahap 7** | Dasbor Analisis AI (Rule-Based & Google Gemini 1.5) | ✅ Selesai (100%) |
 | **Tahap 8** | Master GTK, Log Audit & Keamanan Siber ISO 27001 | ⚡ Berjalan (80%) |
 | **Tahap 9** | Pengujian Kualitas Sistem (Testing & QA) | ⏳ Pending |

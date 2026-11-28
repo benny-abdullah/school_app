@@ -76,6 +76,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/complaints', [\App\Http\Controllers\SchoolComplaintController::class, 'indexAdmin'])->name('admin.complaints.index');
         Route::get('/admin/complaints/{complaint}', [\App\Http\Controllers\SchoolComplaintController::class, 'showAdmin'])->name('admin.complaints.show');
         Route::patch('/admin/complaints/{complaint}', [\App\Http\Controllers\SchoolComplaintController::class, 'updateStatus'])->name('admin.complaints.update_status');
+
+        // Pengesahan Resmi Pendaftaran Ekstrakurikuler (Eksklusif Kepala Sekolah / Admin)
+        Route::post('admin/extracurricular-enrollments/{enrollment}/approve', [\App\Http\Controllers\ExtracurricularController::class, 'approveAdmin'])->name('extracurriculars.enrollments.approve');
+        Route::post('admin/extracurricular-enrollments/{enrollment}/reject', [\App\Http\Controllers\ExtracurricularController::class, 'rejectAdmin'])->name('extracurriculars.enrollments.reject');
     });
 
     // Modul Operasional & Kesiswaan (Operator & Supervisi Kepala Sekolah/Admin)
@@ -121,6 +125,19 @@ Route::middleware('auth')->group(function () {
             'update'  => 'operator.students.update',
             'destroy' => 'operator.students.destroy',
         ]);
+
+        // Modul Master, Monitoring Usulan, Sesi & Presensi Ekstrakurikuler (Operator & Admin)
+        Route::get('operator/extracurriculars-export/excel', [\App\Http\Controllers\ExtracurricularController::class, 'exportEnrollmentsExcel'])->name('extracurriculars.export.excel');
+        Route::get('operator/extracurriculars-export/pdf', [\App\Http\Controllers\ExtracurricularController::class, 'exportEnrollmentsPdf'])->name('extracurriculars.export.pdf');
+        Route::get('operator/extracurricular-enrollments', [\App\Http\Controllers\ExtracurricularController::class, 'enrollmentsIndex'])->name('extracurriculars.enrollments');
+        Route::resource('operator/extracurriculars', \App\Http\Controllers\ExtracurricularController::class)->names('extracurriculars');
+        Route::get('operator/extracurriculars/{extracurricular}/sessions', [\App\Http\Controllers\ExtracurricularController::class, 'sessionsIndex'])->name('extracurriculars.sessions.index');
+        Route::get('operator/extracurriculars/{extracurricular}/sessions/create', [\App\Http\Controllers\ExtracurricularController::class, 'sessionsCreate'])->name('extracurriculars.sessions.create');
+        Route::post('operator/extracurriculars/{extracurricular}/sessions', [\App\Http\Controllers\ExtracurricularController::class, 'sessionsStore'])->name('extracurriculars.sessions.store');
+        Route::get('operator/extracurricular-sessions/{session}/attendance', [\App\Http\Controllers\ExtracurricularController::class, 'attendanceSheet'])->name('extracurriculars.sessions.attendance');
+        Route::post('operator/extracurricular-sessions/{session}/attendance', [\App\Http\Controllers\ExtracurricularController::class, 'attendanceSave'])->name('extracurriculars.sessions.attendance.save');
+        Route::post('operator/extracurricular-sessions/{session}/attendance-scan', [\App\Http\Controllers\ExtracurricularController::class, 'attendanceScan'])->name('extracurriculars.sessions.attendance.scan');
+        Route::get('operator/extracurricular-sessions/{session}/attendance-pdf', [\App\Http\Controllers\ExtracurricularController::class, 'exportAttendancePdf'])->name('extracurriculars.sessions.attendance.pdf');
     });
 
     // Dashboard Guru & Wali Kelas
@@ -134,6 +151,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/guru/rekap-kehadiran', [\App\Http\Controllers\AttendanceController::class, 'rekapWalikelas'])->name('guru.attendance.rekap');
         Route::get('/guru/rekap-kehadiran-export/excel', [\App\Http\Controllers\AttendanceController::class, 'exportWalikelasExcel'])->name('guru.attendance.rekap.excel');
         Route::get('/guru/rekap-kehadiran-export/pdf', [\App\Http\Controllers\AttendanceController::class, 'exportWalikelasPdf'])->name('guru.attendance.rekap.pdf');
+
+        // Verifikasi Usulan Pendaftaran Ekstrakurikuler Siswa Rombel Binaan (Wali Kelas)
+        Route::get('/guru/ekstrakurikuler', [\App\Http\Controllers\ExtracurricularController::class, 'indexWalikelas'])->name('guru.extracurriculars.index');
+        Route::post('/guru/ekstrakurikuler/{enrollment}/approve', [\App\Http\Controllers\ExtracurricularController::class, 'approveWalikelas'])->name('guru.extracurriculars.approve');
+        Route::post('/guru/ekstrakurikuler/{enrollment}/reject', [\App\Http\Controllers\ExtracurricularController::class, 'rejectWalikelas'])->name('guru.extracurriculars.reject');
     });
 
     // Modul Presensi Gerbang 3-Mode & Pemindai Barcode (Admin, Operator, & Guru/Wali Kelas)
@@ -202,5 +224,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/ortu/pengaduan/tambah', [\App\Http\Controllers\SchoolComplaintController::class, 'createOrtu'])->name('ortu.complaints.create');
         Route::post('/ortu/pengaduan', [\App\Http\Controllers\SchoolComplaintController::class, 'storeOrtu'])->name('ortu.complaints.store');
         Route::get('/ortu/pengaduan/{complaint}', [\App\Http\Controllers\SchoolComplaintController::class, 'showOrtu'])->name('ortu.complaints.show');
+
+        // Portal Pendaftaran & Pantauan Ekstrakurikuler Anak
+        Route::get('/ortu/ekstrakurikuler', [\App\Http\Controllers\ExtracurricularController::class, 'indexOrtu'])->name('ortu.extracurriculars.index');
+        Route::get('/ortu/ekstrakurikuler/daftar', [\App\Http\Controllers\ExtracurricularController::class, 'createOrtu'])->name('ortu.extracurriculars.create');
+        Route::post('/ortu/ekstrakurikuler', [\App\Http\Controllers\ExtracurricularController::class, 'storeOrtu'])->name('ortu.extracurriculars.store');
+        Route::post('/ortu/ekstrakurikuler/{enrollment}/cancel', [\App\Http\Controllers\ExtracurricularController::class, 'cancelOrtu'])->name('ortu.extracurriculars.cancel');
     });
 });
