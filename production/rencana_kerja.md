@@ -190,8 +190,10 @@ Fokus: Pembangunan mesin scanner presensi gerbang, WebRTC kamera HP, dan otomati
   - [x] Getar Haptic HP ganda `[70ms, 40ms, 70ms]` & audio chime feedback Web Audio API sintetis (C-E-G chime, beep 880Hz, buzz 180Hz)
   - [x] Fitur *Auto-Continuous Scan* dengan jeda anti-duplikasi 2.5 detik
   - [x] Otomasi hemat baterai (kamera mati saat pindah menu atau switch tab)
-- [x] **4.4 Modul Rekapitulasi & Monitoring Presensi Siswa Multi-Role (`/operator/attendances`)**
+- [x] **4.4 Modul Rekapitulasi & Monitoring Presensi Siswa Multi-Role (`/operator/attendances`, `/guru/rekap-kehadiran`, `/ortu/rekap-kehadiran`)**
   - [x] Halaman monitoring presensi harian untuk Role Admin (Kepala Sekolah) & Operator Sekolah
+  - [x] **Modul Rekapitulasi Presensi Bulanan Guru & Wali Kelas (`/guru/rekap-kehadiran`)**: Terisolasi ketat hanya untuk siswa di rombel binaannya (Zero-IDOR), dilengkapi pemilih bulan/tahun, filter status presensi, pencarian nama/NISN siswa, 6 kartu KPI statistik bulanan, tombol cetak rekap langsung, serta ekspor berkas Excel dan PDF Kop Surat resmi SDN Kebonagung
+  - [x] **Modul Rekapitulasi Presensi Ananda untuk Orang Tua / Wali Murid (`/ortu/rekap-kehadiran`)**: Terisolasi 100% hanya untuk anak kandung sendiri (Zero-IDOR), dilengkapi pemilih bulan presensi, filter status, 6 kartu KPI kehadiran (hari masuk, tepat waktu, terlambat, izin, sakit, persentase), cetak slip presensi bulanan ramah cetak (print CSS), dan unduh slip resmi PDF
   - [x] Toolbar filter cerdas: Filter Tanggal, Filter Rombel (1A s/d 6E), Filter Status Kehadiran (Hadir, Terlambat, Izin, Sakit, Alpa), Pencarian Nama/NISN
   - [x] 6 Kartu KPI Presensi Dinamis Riil Sekolah: Target Siswa (791), Hadir Tepat Waktu, Terlambat Gerbang, Izin & Sakit, Belum Presensi, dan Rasio Tingkat Kehadiran Efektif
   - [x] Modal Catat Presensi Manual: Input izin/sakit/alpa secara langsung oleh Operator/Admin

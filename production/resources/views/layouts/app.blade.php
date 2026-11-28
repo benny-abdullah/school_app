@@ -309,6 +309,11 @@
                         <i class="bi bi-mortarboard text-base mr-3 text-slate-400"></i>
                         <span class="sidebar-text">Dasbor {{ $sidebarGuruClass ? 'Kelas ' . $sidebarGuruClass : 'Guru' }}</span>
                     </a>
+                    <a href="{{ route('guru.attendance.rekap') }}" class="nav-link {{ request()->routeIs('guru.attendance.rekap*') ? 'active' : '' }}">
+                        <i class="bi bi-calendar-check text-base mr-3 text-emerald-500"></i>
+                        <span class="sidebar-text">Rekap Presensi Siswa</span>
+                        <span class="ml-auto text-[10px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-bold">Rekap</span>
+                    </a>
                     <a href="{{ route('scanner.index') }}" class="nav-link {{ request()->routeIs('scanner.*') ? 'active' : '' }}">
                         <i class="bi bi-upc-scan text-base mr-3 text-emerald-500"></i>
                         <span class="sidebar-text">Scan Barcode Siswa</span>
@@ -354,6 +359,11 @@
                     <a href="{{ route('ortu.dashboard') }}" class="nav-link {{ request()->routeIs('ortu.dashboard') ? 'active' : '' }}">
                         <i class="bi bi-house-door text-base mr-3 text-slate-400"></i>
                         <span class="sidebar-text">Dasbor Presensi Anak</span>
+                    </a>
+                    <a href="{{ route('ortu.attendance.rekap') }}" class="nav-link {{ request()->routeIs('ortu.attendance.rekap*') ? 'active' : '' }}">
+                        <i class="bi bi-calendar-check text-base mr-3 text-emerald-500"></i>
+                        <span class="sidebar-text">Rekap Presensi Anak</span>
+                        <span class="ml-auto text-[10px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-bold">Bulan Ini</span>
                     </a>
                     <a href="{{ route('ortu.child.profile') }}" class="nav-link {{ request()->routeIs('ortu.child.*') ? 'active' : '' }}">
                         <i class="bi bi-person-vcard text-base mr-3 text-slate-400"></i>

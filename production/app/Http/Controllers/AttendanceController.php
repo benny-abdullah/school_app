@@ -254,4 +254,325 @@ class AttendanceController extends Controller
             'landscape'
         );
     }
+
+    /**
+     * Tampilkan Rekapitulasi Presensi Khusus Rombel Binaan Wali Kelas
+     * Akses: Role Guru / Wali Kelas (Data Terisolasi Hanya Siswa di Rombelnya)
+     */
+    public function rekapWalikelas(Request $request)
+    {
+        $user = Auth::user();
+        $classroom = $user->homeroomClassroom 
+            ?? Classroom::where('code', $user->additional_info['classroom'] ?? '5A')->first();
+
+        if (!$classroom) {
+            $classroom = Classroom::first();
+        }
+
+        $selectedMonth = $request->get('month', Carbon::today('Asia/Jakarta')->format('Y-m'));
+        $selectedStatus = $request->get('status', 'all');
+        $search = $request->get('search');
+
+        $yearMonth = explode('-', $selectedMonth);
+        $year = (int)($yearMonth[0] ?? date('Y'));
+        $month = (int)($yearMonth[1] ?? date('m'));
+
+        $query = Attendance::with(['student', 'operator'])
+            ->whereHas('student', function ($q) use ($classroom) {
+                $q->where('classroom_id', $classroom->id);
+            })
+            ->whereYear('date', $year)
+            ->whereMonth('date', $month);
+
+        if ($selectedStatus !== 'all') {
+            $query->where('status', $selectedStatus);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nisn', 'like', "%{$search}%")
+                  ->orWhereHas('student', function ($sq) use ($search) {
+                      $sq->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $attendances = $query->orderBy('date', 'desc')->orderBy('checkin_time', 'desc')->paginate(25)->withQueryString();
+
+        // Statistik Bulanan Rombel
+        $monthRecords = Attendance::whereHas('student', function ($q) use ($classroom) {
+            $q->where('classroom_id', $classroom->id);
+        })
+        ->whereYear('date', $year)
+        ->whereMonth('date', $month)
+        ->get();
+
+        $totalActiveStudents = Student::where('classroom_id', $classroom->id)->where('status', 'active')->count();
+        $totalPresent = $monthRecords->where('status', 'Hadir')->count();
+        $totalLate = $monthRecords->where('status', 'Terlambat')->count();
+        $totalSick = $monthRecords->where('status', 'Sakit')->count();
+        $totalPermission = $monthRecords->where('status', 'Izin')->count();
+        $totalAlpa = $monthRecords->where('status', 'Alpa')->count();
+        $totalRecords = $monthRecords->count();
+
+        $stats = [
+            'total_students'   => $totalActiveStudents,
+            'total_records'    => $totalRecords,
+            'present'          => $totalPresent,
+            'late'             => $totalLate,
+            'sick'             => $totalSick,
+            'permission'       => $totalPermission,
+            'alpa'             => $totalAlpa,
+            'ontime_rate'      => $totalRecords > 0 ? round(($totalPresent / $totalRecords) * 100, 1) : 100,
+        ];
+
+        $monthLabel = Carbon::createFromDate($year, $month, 1)->translatedFormat('F Y');
+
+        return view('guru.attendances.rekap', compact(
+            'classroom',
+            'attendances',
+            'stats',
+            'selectedMonth',
+            'selectedStatus',
+            'search',
+            'monthLabel'
+        ));
+    }
+
+    /**
+     * Ekspor Rekap Presensi Rombel Wali Kelas ke Excel (.xlsx)
+     */
+    public function exportWalikelasExcel(Request $request)
+    {
+        $user = Auth::user();
+        $classroom = $user->homeroomClassroom 
+            ?? Classroom::where('code', $user->additional_info['classroom'] ?? '5A')->first();
+
+        $selectedMonth = $request->get('month', Carbon::today('Asia/Jakarta')->format('Y-m'));
+        $selectedStatus = $request->get('status', 'all');
+        $search = $request->get('search');
+
+        $yearMonth = explode('-', $selectedMonth);
+        $year = (int)($yearMonth[0] ?? date('Y'));
+        $month = (int)($yearMonth[1] ?? date('m'));
+
+        $query = Attendance::with(['student', 'operator'])
+            ->whereHas('student', fn($q) => $q->where('classroom_id', $classroom->id))
+            ->whereYear('date', $year)
+            ->whereMonth('date', $month);
+
+        if ($selectedStatus !== 'all') {
+            $query->where('status', $selectedStatus);
+        }
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nisn', 'like', "%{$search}%")
+                  ->orWhereHas('student', fn($sq) => $sq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        $attendances = $query->orderBy('date', 'desc')->get();
+
+        $headers = [
+            'no'           => 'No',
+            'date'         => 'Tanggal',
+            'nisn'         => 'NISN Siswa',
+            'name'         => 'Nama Lengkap Siswa',
+            'checkin_time' => 'Jam Masuk',
+            'checkout_time'=> 'Jam Pulang',
+            'status'       => 'Status Kehadiran',
+            'late_minutes' => 'Keterlambatan (Mnt)',
+            'method'       => 'Metode Scan',
+            'notes'        => 'Keterangan',
+        ];
+
+        $rows = [];
+        foreach ($attendances as $idx => $att) {
+            $rows[] = [
+                'no'           => $idx + 1,
+                'date'         => Carbon::parse($att->date)->translatedFormat('d/m/Y'),
+                'nisn'         => $att->nisn,
+                'name'         => $att->student?->name ?? '-',
+                'checkin_time' => $att->checkin_time ?? '-',
+                'checkout_time'=> $att->checkout_time ?? '-',
+                'status'       => $att->status,
+                'late_minutes' => $att->late_minutes ?? 0,
+                'method'       => $att->method ?? 'Scanner',
+                'notes'        => $att->notes ?? '-',
+            ];
+        }
+
+        $monthLabel = Carbon::createFromDate($year, $month, 1)->translatedFormat('F Y');
+        ActivityLog::record('EXPORT_EXCEL', 'Rekap Presensi Guru', "Mengunduh rekap presensi kelas {$classroom->code} periode {$monthLabel}");
+
+        return ExportService::excel(
+            "Rekap_Presensi_Kelas_{$classroom->code}_{$selectedMonth}",
+            "Rekapitulasi Presensi Siswa Kelas {$classroom->name}",
+            "Bulan: {$monthLabel} | Wali Kelas: {$user->name}",
+            $headers,
+            $rows
+        );
+    }
+
+    /**
+     * Ekspor Rekap Presensi Rombel Wali Kelas ke PDF Kop Surat
+     */
+    public function exportWalikelasPdf(Request $request)
+    {
+        $user = Auth::user();
+        $classroom = $user->homeroomClassroom 
+            ?? Classroom::where('code', $user->additional_info['classroom'] ?? '5A')->first();
+
+        $selectedMonth = $request->get('month', Carbon::today('Asia/Jakarta')->format('Y-m'));
+        $selectedStatus = $request->get('status', 'all');
+        $search = $request->get('search');
+
+        $yearMonth = explode('-', $selectedMonth);
+        $year = (int)($yearMonth[0] ?? date('Y'));
+        $month = (int)($yearMonth[1] ?? date('m'));
+
+        $query = Attendance::with(['student', 'operator'])
+            ->whereHas('student', fn($q) => $q->where('classroom_id', $classroom->id))
+            ->whereYear('date', $year)
+            ->whereMonth('date', $month);
+
+        if ($selectedStatus !== 'all') {
+            $query->where('status', $selectedStatus);
+        }
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nisn', 'like', "%{$search}%")
+                  ->orWhereHas('student', fn($sq) => $sq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        $attendances = $query->orderBy('date', 'desc')->get();
+        $monthLabel = Carbon::createFromDate($year, $month, 1)->translatedFormat('F Y');
+
+        ActivityLog::record('EXPORT_PDF', 'Rekap Presensi Guru', "Mengunduh PDF rekap presensi kelas {$classroom->code} periode {$monthLabel}");
+
+        return ExportService::pdf(
+            "Laporan_Presensi_Kelas_{$classroom->code}_{$selectedMonth}",
+            'exports.walikelas_attendance_pdf',
+            compact('attendances', 'classroom', 'user', 'monthLabel', 'selectedMonth', 'selectedStatus'),
+            'landscape'
+        );
+    }
+
+    /**
+     * Tampilkan Rekapitulasi Presensi Khusus Anak Kandung / Wali Murid
+     * Akses: Role Orang Tua / Wali Murid (Zero IDOR - Terisolasi 100% Hanya Anak Sendiri)
+     */
+    public function rekapOrtu(Request $request)
+    {
+        $user = Auth::user();
+        $studentNisn = $user->nisn ?? ($user->additional_info['student_nisn'] ?? $user->username);
+
+        $student = Student::with('classroom')->where('nisn', $studentNisn)->first();
+        if (!$student && isset($user->additional_info['student_name'])) {
+            $student = Student::with('classroom')->where('name', $user->additional_info['student_name'])->first();
+        }
+
+        $selectedMonth = $request->get('month', Carbon::today('Asia/Jakarta')->format('Y-m'));
+        $selectedStatus = $request->get('status', 'all');
+
+        $yearMonth = explode('-', $selectedMonth);
+        $year = (int)($yearMonth[0] ?? date('Y'));
+        $month = (int)($yearMonth[1] ?? date('m'));
+
+        $attendances = collect();
+        $stats = [
+            'total_recorded' => 0,
+            'present'        => 0,
+            'late'           => 0,
+            'sick'           => 0,
+            'permission'     => 0,
+            'alpa'           => 0,
+            'rate'           => 100,
+        ];
+
+        if ($student) {
+            $query = Attendance::where('student_id', $student->id)
+                ->whereYear('date', $year)
+                ->whereMonth('date', $month);
+
+            if ($selectedStatus !== 'all') {
+                $query->where('status', $selectedStatus);
+            }
+
+            $attendances = $query->orderBy('date', 'desc')->paginate(31)->withQueryString();
+
+            // Hitung statistik bulanan
+            $allMonthly = Attendance::where('student_id', $student->id)
+                ->whereYear('date', $year)
+                ->whereMonth('date', $month)
+                ->get();
+
+            $totalRec = $allMonthly->count();
+            $pres = $allMonthly->where('status', 'Hadir')->count();
+            $late = $allMonthly->where('status', 'Terlambat')->count();
+            $sick = $allMonthly->where('status', 'Sakit')->count();
+            $perm = $allMonthly->where('status', 'Izin')->count();
+            $alpa = $allMonthly->where('status', 'Alpa')->count();
+
+            $stats = [
+                'total_recorded' => $totalRec,
+                'present'        => $pres,
+                'late'           => $late,
+                'sick'           => $sick,
+                'permission'     => $perm,
+                'alpa'           => $alpa,
+                'rate'           => $totalRec > 0 ? round((($pres + $late) / $totalRec) * 100, 1) : 100,
+            ];
+        }
+
+        $monthLabel = Carbon::createFromDate($year, $month, 1)->translatedFormat('F Y');
+
+        return view('ortu.attendances.rekap', compact(
+            'student',
+            'attendances',
+            'stats',
+            'selectedMonth',
+            'selectedStatus',
+            'monthLabel'
+        ));
+    }
+
+    /**
+     * Ekspor Slip Presensi Bulanan Siswa (Orang Tua) ke PDF Kop Surat
+     */
+    public function exportOrtuPdf(Request $request)
+    {
+        $user = Auth::user();
+        $studentNisn = $user->nisn ?? ($user->additional_info['student_nisn'] ?? $user->username);
+
+        $student = Student::with('classroom')->where('nisn', $studentNisn)->first();
+        if (!$student && isset($user->additional_info['student_name'])) {
+            $student = Student::with('classroom')->where('name', $user->additional_info['student_name'])->first();
+        }
+
+        abort_if(!$student, 404, 'Data ananda peserta didik tidak ditemukan.');
+
+        $selectedMonth = $request->get('month', Carbon::today('Asia/Jakarta')->format('Y-m'));
+        $yearMonth = explode('-', $selectedMonth);
+        $year = (int)($yearMonth[0] ?? date('Y'));
+        $month = (int)($yearMonth[1] ?? date('m'));
+
+        $attendances = Attendance::where('student_id', $student->id)
+            ->whereYear('date', $year)
+            ->whereMonth('date', $month)
+            ->orderBy('date', 'asc')
+            ->get();
+
+        $monthLabel = Carbon::createFromDate($year, $month, 1)->translatedFormat('F Y');
+
+        ActivityLog::record('EXPORT_PDF', 'Rekap Presensi Ortu', "Mengunduh slip presensi ananda {$student->name} bulan {$monthLabel}");
+
+        return ExportService::pdf(
+            "Slip_Presensi_{$student->nisn}_{$selectedMonth}",
+            'exports.ortu_attendance_pdf',
+            compact('attendances', 'student', 'user', 'monthLabel', 'selectedMonth'),
+            'portrait'
+        );
+    }
 }

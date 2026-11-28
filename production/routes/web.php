@@ -129,6 +129,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/guru/attendance-export/pdf', [DashboardController::class, 'exportGuruAttendancePdf'])->name('guru.attendance.export.pdf');
         Route::get('/guru/attendance-export/excel', [DashboardController::class, 'exportGuruAttendanceExcel'])->name('guru.attendance.export.excel');
         Route::get('/guru/pengajuan-izin', [\App\Http\Controllers\StudentPermissionController::class, 'indexWalikelas'])->name('guru.permissions.index');
+
+        // Rekapitulasi Presensi Bulanan Siswa Rombel Binaan (Wali Kelas)
+        Route::get('/guru/rekap-kehadiran', [\App\Http\Controllers\AttendanceController::class, 'rekapWalikelas'])->name('guru.attendance.rekap');
+        Route::get('/guru/rekap-kehadiran-export/excel', [\App\Http\Controllers\AttendanceController::class, 'exportWalikelasExcel'])->name('guru.attendance.rekap.excel');
+        Route::get('/guru/rekap-kehadiran-export/pdf', [\App\Http\Controllers\AttendanceController::class, 'exportWalikelasPdf'])->name('guru.attendance.rekap.pdf');
     });
 
     // Modul Presensi Gerbang 3-Mode & Pemindai Barcode (Admin, Operator, & Guru/Wali Kelas)
@@ -181,6 +186,8 @@ Route::middleware('auth')->group(function () {
     // Dashboard Orang Tua Murid / Siswa & Profil Anak
     Route::middleware('role:orangtua')->group(function () {
         Route::get('/ortu/dashboard', [DashboardController::class, 'orangtua'])->name('ortu.dashboard');
+        Route::get('/ortu/rekap-kehadiran', [\App\Http\Controllers\AttendanceController::class, 'rekapOrtu'])->name('ortu.attendance.rekap');
+        Route::get('/ortu/rekap-kehadiran-export/pdf', [\App\Http\Controllers\AttendanceController::class, 'exportOrtuPdf'])->name('ortu.attendance.rekap.pdf');
         Route::get('/ortu/profil-anak', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'show'])->name('ortu.child.profile');
         Route::post('/ortu/profil-anak/update-photo', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'updatePhoto'])->name('ortu.child.update_photo');
         Route::delete('/ortu/profil-anak', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'destroy'])->name('ortu.child.destroy');
