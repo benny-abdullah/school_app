@@ -214,6 +214,132 @@ class ClassroomController extends Controller
     }
 
     /**
+     * Tampilkan detail rombel beserta seluruh peserta didik di dalamnya
+     */
+    public function show(Request $request, Classroom $classroom)
+    {
+        $classroom->load(['homeroomTeacher', 'students' => function ($q) {
+            $q->orderBy('name');
+        }]);
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'classroom' => [
+                    'id'               => $classroom->id,
+                    'code'             => $classroom->code,
+                    'name'             => $classroom->name,
+                    'grade_level'      => $classroom->grade_level,
+                    'section'          => $classroom->section,
+                    'room_name'        => $classroom->room_name ?? ('Ruang ' . $classroom->name),
+                    'homeroom_teacher' => $classroom->homeroom_teacher ?? ($classroom->homeroomTeacher?->name ?? 'Belum Ditugaskan'),
+                    'homeroom_nip'     => $classroom->homeroom_nip ?? ($classroom->homeroomTeacher?->nip_nuptk ?? '-'),
+                    'total_students'   => $classroom->students->count(),
+                    'capacity'         => $classroom->capacity,
+                    'male_count'       => $classroom->students->where('gender', 'L')->count(),
+                    'female_count'     => $classroom->students->where('gender', 'P')->count(),
+                    'avg_points'       => round($classroom->students->avg('point_balance') ?? 100, 1),
+                    'academic_year'    => $classroom->academic_year,
+                    'status'           => $classroom->status,
+                    'full_url'         => route('classrooms.show', $classroom->id),
+                ],
+                'students' => $classroom->students->values()->map(function ($s, $idx) {
+                    return [
+                        'no'             => $idx + 1,
+                        'id'             => $s->id,
+                        'nisn'           => $s->nisn,
+                        'nis'            => $s->nis ?? '-',
+                        'name'           => $s->name,
+                        'gender'         => $s->gender,
+                        'religion'       => $s->religion ?? '-',
+                        'point_balance'  => $s->point_balance ?? 100,
+                        'status'         => $s->status,
+                        'status_label'   => $s->status_label ?? 'Aktif Belajar',
+                        'photo_url'      => $s->photo ? asset('storage/' . $s->photo) : null,
+                        'print_card_url' => route('cards.print.single', $s->id),
+                        'edit_url'       => route('operator.students.edit', $s->id),
+                    ];
+                }),
+            ]);
+        }
+
+        $search = $request->get('search');
+        $gender = $request->get('gender', 'all');
+
+        $studentsQuery = $classroom->students();
+        if ($search) {
+            $studentsQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('nisn', 'like', "%{$search}%")
+                  ->orWhere('nis', 'like', "%{$search}%");
+            });
+        }
+        if ($gender !== 'all') {
+            $studentsQuery->where('gender', $gender);
+        }
+
+        $students = $studentsQuery->orderBy('name')->get();
+
+        $stats = [
+            'total_students' => $classroom->students()->count(),
+            'male_count'     => $classroom->students()->where('gender', 'L')->count(),
+            'female_count'   => $classroom->students()->where('gender', 'P')->count(),
+            'avg_points'     => round($classroom->students()->avg('point_balance') ?? 100, 1),
+        ];
+
+        return view('operator.classrooms.show', compact('classroom', 'students', 'stats', 'search', 'gender'));
+    }
+
+    /**
+     * API JSON Data Siswa per Rombel untuk Modal Dashboard
+     */
+    public function studentsJson(Request $request, Classroom $classroom)
+    {
+        $classroom->load(['homeroomTeacher', 'students' => function ($q) {
+            $q->orderBy('name');
+        }]);
+
+        return response()->json([
+            'success' => true,
+            'classroom' => [
+                'id'               => $classroom->id,
+                'code'             => $classroom->code,
+                'name'             => $classroom->name,
+                'grade_level'      => $classroom->grade_level,
+                'section'          => $classroom->section,
+                'room_name'        => $classroom->room_name ?? ('Ruang ' . $classroom->name),
+                'homeroom_teacher' => $classroom->homeroom_teacher ?? ($classroom->homeroomTeacher?->name ?? 'Belum Ditugaskan'),
+                'homeroom_nip'     => $classroom->homeroom_nip ?? ($classroom->homeroomTeacher?->nip_nuptk ?? '-'),
+                'total_students'   => $classroom->students->count(),
+                'capacity'         => $classroom->capacity,
+                'male_count'       => $classroom->students->where('gender', 'L')->count(),
+                'female_count'     => $classroom->students->where('gender', 'P')->count(),
+                'avg_points'       => round($classroom->students->avg('point_balance') ?? 100, 1),
+                'academic_year'    => $classroom->academic_year,
+                'status'           => $classroom->status,
+                'full_url'         => route('classrooms.show', $classroom->id),
+            ],
+            'students' => $classroom->students->values()->map(function ($s, $idx) {
+                return [
+                    'no'             => $idx + 1,
+                    'id'             => $s->id,
+                    'nisn'           => $s->nisn,
+                    'nis'            => $s->nis ?? '-',
+                    'name'           => $s->name,
+                    'gender'         => $s->gender,
+                    'religion'       => $s->religion ?? '-',
+                    'point_balance'  => $s->point_balance ?? 100,
+                    'status'         => $s->status,
+                    'status_label'   => $s->status_label ?? 'Aktif Belajar',
+                    'photo_url'      => $s->photo ? asset('storage/' . $s->photo) : null,
+                    'print_card_url' => route('cards.print.single', $s->id),
+                    'edit_url'       => route('operator.students.edit', $s->id),
+                ];
+            }),
+        ]);
+    }
+
+    /**
      * Tampilkan form edit rombel dan penetapan / rotasi Wali Kelas
      */
     public function edit(Classroom $classroom)

@@ -89,6 +89,7 @@ Fokus: Membangun struktur database relasional berstandar enterprise dengan UUIDv
   - [x] Validasi Anti-Bentrok Penugasan: 1 guru hanya boleh mengampu 1 rombel (sistem otomatis memutasi penugasan jika guru dipindahkan antar-kelas)
   - [x] Sinkronisasi Otomatis ke Dasbor Guru: Guru yang login langsung terhubung ke rombel asuhannya secara dinamis dari basis data relasional
   - [x] Fitur Ekspor Master Rombel (Download PDF & Download Excel .xlsx untuk Operator & Admin)
+  - [x] **Fitur Interaktif Modal Detail Siswa & Live Search Rombel di Dasbor Eksekutif Admin**: Penambahan tombol & icon detail pada tiap kotak rombel distribusi kelas yang memicu modal interaktif untuk melihat seluruh daftar siswa (foto, NISN, JK, agama, poin tatib, status) beserta fitur pencarian instan (*live search*), filter gender, dan link ke halaman rombel lengkap (`operator/classrooms/{id}`)
 - [x] **2.5 Master CRUD Operator (Siswa, Mutasi Rombel, Orang Tua & Impor Dapodik)**
   - [x] Model & Migrasi Tabel `students` (NISN, Nama, Gender, Classroom, Religion, TTL, Ortu, No WA, Alamat, Poin Tatib, Status)
   - [x] Form CRUD Master Siswa yang Disesuaikan: Form tambah siswa & edit biodata lengkap dengan input Agama (Islam, Kristen, Katolik, Hindu, Buddha, Konghucu), NISN 10 digit, nomor kontak ortu/WA

@@ -84,6 +84,7 @@ Route::middleware('auth')->group(function () {
         // Master CRUD Rombel Kelas & Relasi Wali Kelas (Operator & Admin)
         Route::get('operator/classrooms-export/pdf', [\App\Http\Controllers\ClassroomController::class, 'exportPdf'])->name('classrooms.export.pdf');
         Route::get('operator/classrooms-export/excel', [\App\Http\Controllers\ClassroomController::class, 'exportExcel'])->name('classrooms.export.excel');
+        Route::get('operator/classrooms/{classroom}/students-data', [\App\Http\Controllers\ClassroomController::class, 'studentsJson'])->name('classrooms.students.json');
         Route::resource('operator/classrooms', \App\Http\Controllers\ClassroomController::class)->names('classrooms');
 
         // Generator & Cetak Kartu Pelajar Digital ISO CR-80 (Operator & Admin)
