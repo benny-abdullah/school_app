@@ -5,18 +5,18 @@
 @section('content')
 <div class="space-y-6" x-data="aiAnalyticsApp()">
     <!-- Header Banner -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-center text-violet-600 text-2xl font-bold flex-shrink-0 shadow-xs">
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3 sm:gap-4">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-center text-violet-600 text-xl sm:text-2xl font-bold flex-shrink-0 shadow-xs">
                 <i class="bi bi-robot"></i>
             </div>
             <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-xs font-bold mb-1">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-[10px] sm:text-xs font-bold mb-1">
                     <i class="bi bi-stars"></i> Asisten Digital Guru & Kesiswaan
                 </div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">AI Sahabat Pendidik SDN Kebonagung</h1>
-                <p class="text-xs text-slate-500 mt-0.5">
-                    Generator pesan santun WhatsApp ke wali murid, pembuat draf surat kesiswaan, dan konsultan disiplin positif ramah anak.
+                <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">AI Sahabat Pendidik SDN Kebonagung</h1>
+                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                    Generator pesan WhatsApp ke wali murid, draf surat resmi, dan konsultan disiplin ramah anak.
                 </p>
             </div>
         </div>
@@ -40,10 +40,10 @@
 
     @if(Auth::user()->isAdmin())
     <!-- Panel Konfigurasi API Key Google Gemini (Eksklusif Role Admin / Kepala Sekolah) -->
-    <div x-show="showConfig" x-transition.duration.200ms class="card p-6 border-2 border-violet-200 bg-gradient-to-r from-violet-50/40 via-white to-rose-50/30">
-        <div class="flex items-start justify-between gap-4 border-b border-slate-200/80 pb-4 mb-4">
+    <div x-show="showConfig" x-transition.duration.200ms class="card p-4 sm:p-6 border-2 border-violet-200 bg-gradient-to-r from-violet-50/40 via-white to-rose-50/30">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-200/80 pb-4 mb-4">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-md">
+                <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-md shrink-0">
                     <i class="bi bi-key-fill text-xl"></i>
                 </div>
                 <div>
@@ -75,7 +75,7 @@
         </div>
 
         <form @submit.prevent="saveApiKey()">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-end">
                 <div class="md:col-span-6 space-y-1">
                     <label class="block text-xs font-bold text-slate-700">Google Gemini API Key:</label>
                     <div class="relative">
@@ -120,40 +120,34 @@
     </div>
     @endif
 
-    <!-- TAB NAVIGATION: PERALATAN CERDAS PRAKTIS -->
-    <div class="bg-white p-2 border border-slate-200 rounded-2xl shadow-xs flex flex-wrap gap-2">
+    <!-- TAB NAVIGATION: PERALATAN CERDAS PRAKTIS (RESPONSIVE GRID) -->
+    <div class="bg-white p-1.5 sm:p-2 border border-slate-200 rounded-2xl shadow-xs grid grid-cols-2 lg:flex lg:flex-wrap gap-1.5 sm:gap-2">
         <button type="button" @click="activeTab = 'wa'"
-            class="flex-1 min-w-[200px] py-3 px-4 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2.5 cursor-pointer"
+            class="py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer text-center"
             :class="activeTab === 'wa' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-700'">
-            <i class="bi bi-whatsapp text-base"></i>
-            <span>1. Pesan WhatsApp Santun</span>
-            <span class="text-[9px] px-1.5 py-0.5 rounded font-black tracking-wider uppercase"
-                :class="activeTab === 'wa' ? 'bg-emerald-800 text-emerald-100' : 'bg-emerald-100 text-emerald-800'">Sering Dipakai</span>
+            <i class="bi bi-whatsapp text-sm sm:text-base"></i>
+            <span class="truncate">1. Pesan WA Ortu</span>
         </button>
 
         <button type="button" @click="activeTab = 'sp'"
-            class="flex-1 min-w-[200px] py-3 px-4 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2.5 cursor-pointer"
+            class="py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer text-center"
             :class="activeTab === 'sp' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-700'">
-            <i class="bi bi-file-earmark-text-fill text-base"></i>
-            <span>2. Draf Surat Resmi (SP)</span>
-            <span class="text-[9px] px-1.5 py-0.5 rounded font-black tracking-wider uppercase"
-                :class="activeTab === 'sp' ? 'bg-indigo-800 text-indigo-100' : 'bg-indigo-100 text-indigo-800'">Kesiswaan</span>
+            <i class="bi bi-file-earmark-text-fill text-sm sm:text-base"></i>
+            <span class="truncate">2. Draf Surat (SP)</span>
         </button>
 
         <button type="button" @click="activeTab = 'pedagogic'"
-            class="flex-1 min-w-[200px] py-3 px-4 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2.5 cursor-pointer"
+            class="py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer text-center"
             :class="activeTab === 'pedagogic' ? 'bg-amber-600 text-white shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-700'">
-            <i class="bi bi-lightbulb-fill text-base"></i>
-            <span>3. Solusi Disiplin Ramah Anak</span>
-            <span class="text-[9px] px-1.5 py-0.5 rounded font-black tracking-wider uppercase"
-                :class="activeTab === 'pedagogic' ? 'bg-amber-800 text-amber-100' : 'bg-amber-100 text-amber-800'">Pedagogik</span>
+            <i class="bi bi-lightbulb-fill text-sm sm:text-base"></i>
+            <span class="truncate">3. Disiplin Ramah</span>
         </button>
 
         <button type="button" @click="activeTab = 'chat'"
-            class="flex-1 min-w-[160px] py-3 px-4 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2.5 cursor-pointer"
+            class="py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer text-center"
             :class="activeTab === 'chat' ? 'bg-violet-600 text-white shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-700'">
-            <i class="bi bi-chat-dots-fill text-base"></i>
-            <span>4. Tanya Bebas (Chat)</span>
+            <i class="bi bi-chat-dots-fill text-sm sm:text-base"></i>
+            <span class="truncate">4. Tanya Bebas</span>
         </button>
     </div>
 
@@ -252,17 +246,17 @@
                             x-text="waResult"></div>
 
                         <!-- Tombol Salin & Kirim WA Langsung -->
-                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
                             <button type="button" @click="copyText(waResult, 'wa')"
-                                class="px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs rounded-xl transition flex items-center gap-2 cursor-pointer shadow-2xs">
+                                class="flex-1 py-3 sm:py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-2xs">
                                 <i class="bi" :class="waCopied ? 'bi-check2 text-emerald-600' : 'bi-clipboard'"></i>
                                 <span x-text="waCopied ? 'Berhasil Disalin! ✓' : 'Salin Pesan (Copy)'"></span>
                             </button>
 
                             <a :href="getWaDirectLink()" target="_blank"
-                                class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-2">
+                                class="flex-1 py-3 sm:py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2 text-center">
                                 <i class="bi bi-whatsapp"></i>
-                                <span>Buka di WhatsApp Web / HP</span>
+                                <span>Kirim ke WhatsApp (HP/Web)</span>
                             </a>
                         </div>
                     </div>
