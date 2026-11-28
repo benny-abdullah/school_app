@@ -166,6 +166,25 @@ body {
     margin-right: 0 !important;
     font-size: 1.25rem !important;
   }
+  .admin-wrapper.sidebar-collapsed .admin-sidebar .sidebar-heading {
+    height: 1px !important;
+    margin: 0.6rem 0.35rem !important;
+    padding: 0 !important;
+    background-color: #e2e8f0 !important;
+    overflow: hidden !important;
+  }
+  .admin-wrapper.sidebar-collapsed .admin-sidebar .sidebar-heading span,
+  .admin-wrapper.sidebar-collapsed .admin-sidebar .sidebar-heading i {
+    display: none !important;
+  }
+  .admin-wrapper.sidebar-collapsed .admin-sidebar .sidebar-account-box .account-details,
+  .admin-wrapper.sidebar-collapsed .admin-sidebar .sidebar-footer-card {
+    display: none !important;
+  }
+  .admin-wrapper.sidebar-collapsed .admin-sidebar .sidebar-account-box {
+    padding: 0.75rem 0.25rem !important;
+    justify-content: center !important;
+  }
   .admin-wrapper.sidebar-collapsed .admin-main {
     margin-left: var(--sidebar-mini-width);
   }
