@@ -69,6 +69,13 @@ Route::middleware('auth')->group(function () {
         Route::post('admin/discipline-rules/{discipline_rule}/toggle', [\App\Http\Controllers\Admin\DisciplineRuleController::class, 'toggle'])->name('admin.discipline-rules.toggle');
         Route::post('/violations/{violation}/approve', [\App\Http\Controllers\DisciplineViolationController::class, 'approve'])->name('violations.approve');
         Route::post('/violations/{violation}/reject', [\App\Http\Controllers\DisciplineViolationController::class, 'reject'])->name('violations.reject');
+
+        // Pusat Pengaduan Rahasia & Tindak Lanjut Aspirasi (Eksklusif Kepala Sekolah)
+        Route::get('/admin/complaints-export/excel', [\App\Http\Controllers\SchoolComplaintController::class, 'exportExcel'])->name('admin.complaints.export.excel');
+        Route::get('/admin/complaints-export/pdf', [\App\Http\Controllers\SchoolComplaintController::class, 'exportPdf'])->name('admin.complaints.export.pdf');
+        Route::get('/admin/complaints', [\App\Http\Controllers\SchoolComplaintController::class, 'indexAdmin'])->name('admin.complaints.index');
+        Route::get('/admin/complaints/{complaint}', [\App\Http\Controllers\SchoolComplaintController::class, 'showAdmin'])->name('admin.complaints.show');
+        Route::patch('/admin/complaints/{complaint}', [\App\Http\Controllers\SchoolComplaintController::class, 'updateStatus'])->name('admin.complaints.update_status');
     });
 
     // Modul Operasional & Kesiswaan (Operator & Supervisi Kepala Sekolah/Admin)
@@ -182,5 +189,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/ortu/pengajuan-izin', [\App\Http\Controllers\StudentPermissionController::class, 'indexOrtu'])->name('ortu.permissions.index');
         Route::get('/ortu/pengajuan-izin/tambah', [\App\Http\Controllers\StudentPermissionController::class, 'createOrtu'])->name('ortu.permissions.create');
         Route::post('/ortu/pengajuan-izin', [\App\Http\Controllers\StudentPermissionController::class, 'storeOrtu'])->name('ortu.permissions.store');
+
+        // Kanal Pengaduan Aman & Aspirasi Orang Tua
+        Route::get('/ortu/pengaduan', [\App\Http\Controllers\SchoolComplaintController::class, 'indexOrtu'])->name('ortu.complaints.index');
+        Route::get('/ortu/pengaduan/tambah', [\App\Http\Controllers\SchoolComplaintController::class, 'createOrtu'])->name('ortu.complaints.create');
+        Route::post('/ortu/pengaduan', [\App\Http\Controllers\SchoolComplaintController::class, 'storeOrtu'])->name('ortu.complaints.store');
+        Route::get('/ortu/pengaduan/{complaint}', [\App\Http\Controllers\SchoolComplaintController::class, 'showOrtu'])->name('ortu.complaints.show');
     });
 });

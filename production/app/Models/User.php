@@ -126,6 +126,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Relasi ke Pengaduan yang Diajukan oleh Orang Tua
+     */
+    public function complaints(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(SchoolComplaint::class, 'parent_user_id');
+    }
+
+    /**
+     * Relasi ke Pengaduan yang Ditangani oleh Kepala Sekolah
+     */
+    public function handledComplaints(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(SchoolComplaint::class, 'handled_by');
+    }
+
+    /**
      * URL Avatar Foto Profil
      */
     public function getAvatarUrlAttribute(): ?string

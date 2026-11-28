@@ -267,10 +267,13 @@ Fokus: Penegakan tata tertib humanis, pengelolaan master aturan tatib, pencatata
   - [x] Sinkronisasi Otomatis ke Presensi Basis Data: Saat izin disetujui wali kelas, sistem otomatis mencatat rekaman kehadiran siswa pada tabel `attendances` sebagai status `Izin` atau `Sakit`
   - [x] Direktori Pengawasan Izin Sekolah untuk Admin & Operator (`/operator/permissions`): Filter rombel 1A-6E, status, jenis izin, dan pencarian siswa
   - [x] Ekspor Laporan Izin Kesiswaan Resmi: Unduh rekapitulasi izin format Excel (.xlsx) dan Cetak PDF Kop Surat SDN Kebonagung
-- [ ] **6.6 Pusat Aduan & Whistleblower Terenkripsi AES-256 (Anti-Bullying)**
-  - [ ] Formulir laporan anonim vs terbuka
-  - [ ] Enkripsi end-to-end kolom sensitif basis data via `Laravel Crypt`
-  - [ ] Ruang obrolan rahasia dua arah antara pelapor anonim dan Satgas Anti-Kekerasan Sekolah
+- [x] **6.6 Pusat Aduan & Whistleblower Terenkripsi (Anti-Bullying & Layanan Aspirasi)**
+  - [x] Skema tabel `school_complaints`: tiket unik (`ADU-YYYYMM-XXXX`), relasi akun pelapor, kategori (perundungan/bullying, sarana prasarana, layanan KBM, tata tertib, aspirasi), judul, kronologi, tanggal/lokasi kejadian, opsi sifat anonim (`is_anonymous`), unggah foto bukti awal, status penanganan (`pending`, `in_investigation`, `resolved`, `rejected`), catatan investigasi internal, tindakan nyata penyelesaian, unggah foto bukti dukung tindak lanjut, waktu penanganan
+  - [x] Model Eloquent `SchoolComplaint` dengan relasi ke `User` (Pelapor & Handler), `Student`, badge accessor kategori/status, generator nomor tiket otomatis, dan scopeFilter
+  - [x] Kerahasiaan Penuh & Hak Akses Eksklusif: Role Guru dan Operator 100% diblokir dari modul ini demi keamanan privasi dan pencegahan intimidasi siswa di kelas
+  - [x] Hak Akses Role Admin (Kepala Sekolah): Ruang kerja khusus penelaahan aduan (`/admin/complaints`), investigasi tertutup, input hasil tindakan nyata, dan unggah foto bukti dukung tindak lanjut (berita acara mediasi, perbaikan sarana)
+  - [x] Hak Akses Role Orang Tua: Menu khusus "Kanal Pengaduan Aman" (`/ortu/pengaduan`) untuk mengirimkan laporan secara terlindungi dan memantau hasil keputusan resmi Kepala Sekolah (Strict Zero-IDOR)
+  - [x] Ekspor Dokumen Resmi: Unduh rekapitulasi pengaduan format Excel (.xlsx) dan Cetak PDF Kop Surat SDN Kebonagung
 - [x] **6.7 Surat Izin Keluar Lingkungan Sekolah di Jam Pelajaran (*Gate Passes*)**
   - [x] Skema tabel `gate_passes`: nomor pass unik (`GP-YYYYMMDD-XXXX`), relasi siswa & rombel, kategori alasan (sakit UKS, keperluan darurat keluarga, tugas sekolah/lomba), estimasi jam keluar, jam riil keluar, identitas & kontak penjemput, penerbit (guru piket), petugas gerbang (satpam), dan status (`issued`, `departed`, `cancelled`)
   - [x] Model Eloquent `GatePass` dengan generator nomor pass otomatis dan sinkronisasi otomatis ke kolom `checkout_time` tabel `attendances`
@@ -385,7 +388,7 @@ Fokus: Penerapan sistem di server produksi dan serah terima operasional.
 | **Tahap 3** | Autentikasi Modern, RBAC & Clean White Shell | ✅ Selesai (100%) |
 | **Tahap 4** | Presensi Gerbang 3-Mode & Pemindai Kamera HP | ✅ Selesai (100%) |
 | **Tahap 5** | Direktori Siswa & Cetak Kartu Pelajar ISO CR-80 | ✅ Selesai (100%) |
-| **Tahap 6** | Kesiswaan, Tatib, Prestasi Siswa, Izin & Gate Passes | ⚡ Berjalan (85%) |
+| **Tahap 6** | Kesiswaan, Tatib, Prestasi, Izin, Gate Passes & Pengaduan | ⚡ Selesai (95%) |
 | **Tahap 7** | Dasbor Analisis AI (Rule-Based & Google Gemini 1.5) | ✅ Selesai (100%) |
 | **Tahap 8** | Master GTK, Log Audit & Keamanan Siber ISO 27001 | ⚡ Berjalan (80%) |
 | **Tahap 9** | Pengujian Kualitas Sistem (Testing & QA) | ⏳ Pending |

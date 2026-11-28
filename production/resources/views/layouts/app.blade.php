@@ -129,6 +129,16 @@
                         <span class="sidebar-text">Log Aktifitas Sistem</span>
                         <span class="ml-auto text-[10px] bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full font-bold">Audit</span>
                     </a>
+                    <a href="{{ route('admin.complaints.index') }}" class="nav-link {{ request()->routeIs('admin.complaints.*') ? 'active' : '' }}">
+                        <i class="bi bi-shield-lock-fill text-base mr-3 text-rose-600"></i>
+                        <span class="sidebar-text">Pusat Pengaduan & Bullying</span>
+                        @php $sidebarPendingComplaints = \App\Models\SchoolComplaint::where('status', 'pending')->count(); @endphp
+                        @if($sidebarPendingComplaints > 0)
+                            <span class="ml-auto text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingComplaints }} Baru</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full font-bold">Aduan</span>
+                        @endif
+                    </a>
 
                     <!-- Menu Operasional & Kesiswaan (Supervisi Kepala Sekolah) -->
                     <div class="px-3 pt-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Supervisi Operasional</div>
@@ -363,10 +373,10 @@
                         <span class="sidebar-text">Pengajuan Izin / Sakit</span>
                         <span class="ml-auto text-[10px] bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full font-bold">Aktif</span>
                     </a>
-                    <a href="#" class="nav-link text-slate-400 cursor-not-allowed" title="Tahap Berikutnya">
-                        <i class="bi bi-shield-shaded text-base mr-3 text-slate-400"></i>
+                    <a href="{{ route('ortu.complaints.index') }}" class="nav-link {{ request()->routeIs('ortu.complaints.*') ? 'active' : '' }}">
+                        <i class="bi bi-shield-lock-fill text-base mr-3 text-rose-600"></i>
                         <span class="sidebar-text">Kanal Pengaduan Aman</span>
-                        <span class="ml-auto text-[10px] bg-slate-100 text-slate-400 px-1.5 py-0.5 rounded font-bold">Soon</span>
+                        <span class="ml-auto text-[10px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full font-bold">Rahasia</span>
                     </a>
                 @endif
 

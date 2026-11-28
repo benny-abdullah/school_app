@@ -93,6 +93,14 @@ class Student extends Model
     }
 
     /**
+     * Relasi ke Pengaduan Terkait Siswa
+     */
+    public function complaints(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(SchoolComplaint::class);
+    }
+
+    /**
      * Presensi Hari Ini
      */
     public function todayAttendance(): \Illuminate\Database\Eloquent\Relations\HasOne
