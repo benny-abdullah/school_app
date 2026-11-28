@@ -177,6 +177,21 @@
                             <span class="ml-auto text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-bold">Tatib</span>
                         @endif
                     </a>
+                    <a href="{{ route('merits.index') }}" class="nav-link {{ request()->routeIs('merits.*') ? 'active' : '' }}">
+                        <i class="bi bi-trophy-fill text-base mr-3 text-amber-500"></i>
+                        <span class="sidebar-text">Prestasi Siswa</span>
+                        @php $sidebarPendingMerits = \App\Models\StudentMerit::where('approval_status', 'pending')->count(); @endphp
+                        @if($sidebarPendingMerits > 0)
+                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingMerits }} Pnd</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-bold">Merit</span>
+                        @endif
+                    </a>
+                    <a href="{{ route('gate_passes.index') }}" class="nav-link {{ request()->routeIs('gate_passes.*') ? 'active' : '' }}">
+                        <i class="bi bi-door-open-fill text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Gate Pass (Izin Keluar)</span>
+                        <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Pass</span>
+                    </a>
                     <a href="{{ route('scanner.index') }}" class="nav-link {{ request()->routeIs('scanner.*') ? 'active' : '' }}">
                         <i class="bi bi-upc-scan text-base mr-3 text-emerald-500"></i>
                         <span class="sidebar-text">Scanner Gerbang</span>
@@ -248,6 +263,21 @@
                             <span class="ml-auto text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-bold">Tatib</span>
                         @endif
                     </a>
+                    <a href="{{ route('merits.index') }}" class="nav-link {{ request()->routeIs('merits.*') ? 'active' : '' }}">
+                        <i class="bi bi-trophy-fill text-base mr-3 text-amber-500"></i>
+                        <span class="sidebar-text">Prestasi Siswa</span>
+                        @php $sidebarPendingMerits = \App\Models\StudentMerit::where('approval_status', 'pending')->count(); @endphp
+                        @if($sidebarPendingMerits > 0)
+                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingMerits }} Pnd</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-bold">Merit</span>
+                        @endif
+                    </a>
+                    <a href="{{ route('gate_passes.index') }}" class="nav-link {{ request()->routeIs('gate_passes.*') ? 'active' : '' }}">
+                        <i class="bi bi-door-open-fill text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Gate Pass (Izin Keluar)</span>
+                        <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Pass</span>
+                    </a>
                     <a href="{{ route('scanner.index') }}" class="nav-link {{ request()->routeIs('scanner.*') ? 'active' : '' }}">
                         <i class="bi bi-upc-scan text-base mr-3 text-emerald-500"></i>
                         <span class="sidebar-text">Scanner Gerbang</span>
@@ -297,6 +327,16 @@
                             <span class="ml-auto text-[10px] bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full font-bold">Izin</span>
                         @endif
                     </a>
+                    <a href="{{ route('merits.index') }}" class="nav-link {{ request()->routeIs('merits.*') ? 'active' : '' }}">
+                        <i class="bi bi-trophy-fill text-base mr-3 text-amber-500"></i>
+                        <span class="sidebar-text">Prestasi Murid Kelas</span>
+                        <span class="ml-auto text-[10px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-bold">Merit</span>
+                    </a>
+                    <a href="{{ route('gate_passes.index') }}" class="nav-link {{ request()->routeIs('gate_passes.*') ? 'active' : '' }}">
+                        <i class="bi bi-door-open-fill text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Gate Pass (Izin Keluar)</span>
+                        <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Pass</span>
+                    </a>
 
                 @elseif(Auth::user()->isOrangTua())
                     <!-- Menu Orang Tua -->
@@ -308,6 +348,11 @@
                     <a href="{{ route('ortu.child.profile') }}" class="nav-link {{ request()->routeIs('ortu.child.*') ? 'active' : '' }}">
                         <i class="bi bi-person-vcard text-base mr-3 text-slate-400"></i>
                         <span class="sidebar-text">Biodata & Profil Anak</span>
+                    </a>
+                    <a href="{{ route('ortu.child.merits') }}" class="nav-link {{ request()->routeIs('ortu.child.merits') ? 'active' : '' }}">
+                        <i class="bi bi-trophy-fill text-base mr-3 text-amber-500"></i>
+                        <span class="sidebar-text">Prestasi & Karakter Anak</span>
+                        <span class="ml-auto text-[10px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-bold">Bintang</span>
                     </a>
                     <a href="{{ route('ortu.child.violations') }}" class="nav-link {{ request()->routeIs('ortu.child.violations') ? 'active' : '' }}">
                         <i class="bi bi-book-half text-base mr-3 text-amber-500"></i>

@@ -146,6 +146,29 @@ Route::middleware('auth')->group(function () {
         Route::post('/violations', [\App\Http\Controllers\DisciplineViolationController::class, 'store'])->name('violations.store');
         Route::delete('/violations/{violation}', [\App\Http\Controllers\DisciplineViolationController::class, 'destroy'])->name('violations.destroy');
         Route::get('/violations/{violation}/sp-pdf', [\App\Http\Controllers\DisciplineViolationController::class, 'exportSpPdf'])->name('violations.sp_pdf');
+
+        // Modul Portofolio & Bank Prestasi Siswa (Merits)
+        Route::get('/merits', [\App\Http\Controllers\StudentMeritController::class, 'index'])->name('merits.index');
+        Route::get('/merits-export/excel', [\App\Http\Controllers\StudentMeritController::class, 'exportExcel'])->name('merits.export.excel');
+        Route::get('/merits-export/pdf', [\App\Http\Controllers\StudentMeritController::class, 'exportPdf'])->name('merits.export.pdf');
+        Route::get('/merits/create', [\App\Http\Controllers\StudentMeritController::class, 'create'])->name('merits.create');
+        Route::post('/merits', [\App\Http\Controllers\StudentMeritController::class, 'store'])->name('merits.store');
+        Route::get('/merits/{merit}', [\App\Http\Controllers\StudentMeritController::class, 'show'])->name('merits.show');
+        Route::get('/merits/{merit}/edit', [\App\Http\Controllers\StudentMeritController::class, 'edit'])->name('merits.edit');
+        Route::put('/merits/{merit}', [\App\Http\Controllers\StudentMeritController::class, 'update'])->name('merits.update');
+        Route::delete('/merits/{merit}', [\App\Http\Controllers\StudentMeritController::class, 'destroy'])->name('merits.destroy');
+        Route::post('/merits/{merit}/approve', [\App\Http\Controllers\StudentMeritController::class, 'approve'])->name('merits.approve');
+        Route::post('/merits/{merit}/reject', [\App\Http\Controllers\StudentMeritController::class, 'reject'])->name('merits.reject');
+
+        // Modul Izin Keluar Lingkungan Sekolah (Gate Passes)
+        Route::get('/gate-passes', [\App\Http\Controllers\GatePassController::class, 'index'])->name('gate_passes.index');
+        Route::get('/gate-passes-export/excel', [\App\Http\Controllers\GatePassController::class, 'exportExcel'])->name('gate_passes.export.excel');
+        Route::get('/gate-passes-export/pdf', [\App\Http\Controllers\GatePassController::class, 'exportPdf'])->name('gate_passes.export.pdf');
+        Route::get('/gate-passes/create', [\App\Http\Controllers\GatePassController::class, 'create'])->name('gate_passes.create');
+        Route::post('/gate-passes', [\App\Http\Controllers\GatePassController::class, 'store'])->name('gate_passes.store');
+        Route::get('/gate-passes/{gatePass}', [\App\Http\Controllers\GatePassController::class, 'show'])->name('gate_passes.show');
+        Route::post('/gate-passes/{gatePass}/depart', [\App\Http\Controllers\GatePassController::class, 'depart'])->name('gate_passes.depart');
+        Route::post('/gate-passes/{gatePass}/cancel', [\App\Http\Controllers\GatePassController::class, 'cancel'])->name('gate_passes.cancel');
     });
 
     // Dashboard Orang Tua Murid / Siswa & Profil Anak
@@ -155,6 +178,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/ortu/profil-anak/update-photo', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'updatePhoto'])->name('ortu.child.update_photo');
         Route::delete('/ortu/profil-anak', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'destroy'])->name('ortu.child.destroy');
         Route::get('/ortu/pelanggaran-anak', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'violations'])->name('ortu.child.violations');
+        Route::get('/ortu/prestasi-anak', [\App\Http\Controllers\StudentMeritController::class, 'indexOrtu'])->name('ortu.child.merits');
         Route::get('/ortu/pengajuan-izin', [\App\Http\Controllers\StudentPermissionController::class, 'indexOrtu'])->name('ortu.permissions.index');
         Route::get('/ortu/pengajuan-izin/tambah', [\App\Http\Controllers\StudentPermissionController::class, 'createOrtu'])->name('ortu.permissions.create');
         Route::post('/ortu/pengajuan-izin', [\App\Http\Controllers\StudentPermissionController::class, 'storeOrtu'])->name('ortu.permissions.store');

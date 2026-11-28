@@ -69,6 +69,30 @@ class Student extends Model
     }
 
     /**
+     * Relasi ke Catatan Prestasi & Apresiasi Karakter Siswa
+     */
+    public function merits(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StudentMerit::class);
+    }
+
+    /**
+     * Relasi ke Prestasi Siswa yang Telah Disahkan Resmi oleh Kepala Sekolah
+     */
+    public function approvedMerits(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StudentMerit::class)->where('approval_status', 'approved');
+    }
+
+    /**
+     * Relasi ke Surat Izin Keluar Gerbang (Gate Pass) Siswa
+     */
+    public function gatePasses(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(GatePass::class);
+    }
+
+    /**
      * Presensi Hari Ini
      */
     public function todayAttendance(): \Illuminate\Database\Eloquent\Relations\HasOne

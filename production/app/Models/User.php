@@ -102,6 +102,30 @@ class User extends Authenticatable
     }
 
     /**
+     * Relasi ke Prestasi yang Dicatat oleh User
+     */
+    public function reportedMerits(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StudentMerit::class, 'reporter_id');
+    }
+
+    /**
+     * Relasi ke Prestasi yang Disahkan oleh User (Kepsek)
+     */
+    public function approvedMerits(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StudentMerit::class, 'approved_by');
+    }
+
+    /**
+     * Relasi ke Gate Pass yang Diterbitkan oleh User
+     */
+    public function issuedGatePasses(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(GatePass::class, 'issued_by');
+    }
+
+    /**
      * URL Avatar Foto Profil
      */
     public function getAvatarUrlAttribute(): ?string

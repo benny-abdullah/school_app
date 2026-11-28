@@ -42,18 +42,22 @@ Fokus: Membangun kerangka dasar aplikasi Laravel 13 bersih di dalam folder `prod
 ## 🗄️ Tahap 2: Skema Basis Data, Eloquent Model & Seeder Master Data
 Fokus: Membangun struktur database relasional berstandar enterprise dengan UUIDv7, indeks teroptimasi, dan data awal realistis.
 
-- [ ] **2.1 Migrasi Database (21 Tabel Relasional)**
-  - [ ] Tabel Kepegawaian & GTK: `teachers` (NIP, NUPTK, nama, jabatan, status, kontak)
-  - [ ] Tabel Akademik & Kelas: `academic_years`, `classrooms` (wali kelas, rombel, kuota)
-  - [ ] Tabel Kesiswaan & Orang Tua: `students`, `guardians`, `student_guardian_rel`
-  - [ ] Tabel Presensi & Scanner: `attendances` (check-in, check-out, status, keadilan checkout), `gate_passes`
-  - [ ] Tabel Kesiswaan & Tatib: `discipline_violations`, `student_merits`, `counseling_cases`
-  - [ ] Tabel Keamanan & Kartu: `student_card_tokens` (HMAC token, RFID UID, status active/revoked), `audit_logs`, `backups`
-  - [ ] Tabel Whistleblower & Aduan: `whistleblower_reports`, `report_messages` (AES-256-GCM encrypted)
-- [ ] **2.2 Definisi Model Eloquent & Relasi Data**
-  - [ ] Model `Student`, `Teacher`, `Attendance`, `GatePass`, `DisciplineViolation`, `StudentMerit`, `WhistleblowerReport`
-  - [ ] Trait `HasUuids` (UUIDv7 berurutan berbasis waktu untuk performa indeks tinggi)
-  - [ ] Local Query Scopes per Role (`scopeForUserRole`, `scopeActiveToday`)
+- [x] **2.1 Migrasi Database Relasional Terpadu (19 Tabel Aktif di MySQL `db_starkids`)**
+  - [x] Tabel Kepegawaian & GTK: `users` (`role: guru/walikelas`, `admin`, `operator`) menampung 40 GTK Dapodik lengkap dengan NIP, NUPTK, nama, jabatan, kontak, dan rombel binaan
+  - [x] Tabel Akademik & Kelas: `classrooms` (28 Rombel 1A-6E, kapasitas maksimal, total siswa, SK wali kelas `homeroom_teacher_id`, tahun ajaran `academic_year`)
+  - [x] Tabel Kesiswaan & Orang Tua: `students` (791 siswa aktif, NISN unik, agama, biodata orang tua, saldo poin) & `users` (`role: orangtua`, login via NISN)
+  - [x] Tabel Presensi & Scanner: `attendances` (metode scan gerbang, check-in, check-out, status Hadir/Terlambat/Izin/Sakit/Alpa, toleransi T-0 s/d T-3)
+  - [x] Tabel Izin & Sakit Digital: `student_permissions` (pengajuan izin ortu, lampiran surat dokter, verifikasi wali kelas)
+  - [x] Tabel Izin Keluar Gerbang: `gate_passes` (nomor pass unik, jam keluar riil, identitas penjemput, verifikasi pos gerbang, sinkronisasi checkout)
+  - [x] Tabel Kesiswaan & Tatib: `discipline_rules` (master aturan) & `discipline_violations` (insiden pelanggaran, poin pengurang, approval Kepsek)
+  - [x] Tabel Prestasi & Apresiasi Karakter: `student_merits` (capaian kejuaraan, piagam, merit points reward, approval Kepsek)
+  - [x] Tabel Log Audit & Pengaturan: `activity_logs` (audit trail forensik ISO 27001) & `app_settings` (konfigurasi dinamis sistem & Gemini AI Key)
+  - [ ] Tabel Whistleblower & Aduan Terenkripsi AES-256 (`whistleblower_reports`, `report_messages` - Tahap 6.6)
+  - [ ] Tabel Manajemen Snapshot Backup 3-2-1 (`backups` - Tahap 8.3)
+- [x] **2.2 Definisi Model Eloquent & Relasi Data**
+  - [x] Model `Student`, `User`, `Classroom`, `Attendance`, `StudentPermission`, `GatePass`, `DisciplineRule`, `DisciplineViolation`, `StudentMerit`, `ActivityLog`
+  - [x] Local Query Scopes per Role (`scopeFilter`, `scopeActive`, `scopeFilter`)
+  - [x] Relasi relasional dua arah tanpa orphan antara Siswa, Rombel, Presensi, Prestasi, dan Izin
 - [x] **2.3 Database Seeder & Impor Data Riil Dapodik (SDN Kebonagung Kota Pasuruan)**
   - [x] Impor Data Resmi 40 GTK (Guru & Tenaga Kependidikan) dari berkas `data Guru dan pegawai SDN Kebonagung.xlsx`:
     - [x] Kepala Sekolah: Wahyu Agung Setiyawan, S.Pd. (NIP `198708222019031004`, Role: `admin`)
@@ -248,9 +252,14 @@ Fokus: Penegakan tata tertib humanis, pengelolaan master aturan tatib, pencatata
 - [ ] **6.3 Presensi KBM Jam Mapel & Deteksi Membolos**
   - [ ] Pemilih mata pelajaran aktif & sinkronisasi data presensi gerbang pagi
   - [ ] Fitur Lapor Membolos ke BK (+10 poin tatib, log audit, notifikasi darurat)
-- [ ] **6.4 Modul Portofolio & Bank Prestasi (*Merit Points*)**
-  - [ ] Input prestasi akademik & non-akademik (Juara Lomba, Pramuka, Karakter Positif)
-  - [ ] Penambahan Merit Points yang dapat mereduksi (*offset*) poin pelanggaran ringan
+- [x] **6.4 Modul Portofolio & Bank Prestasi (*Merit Points & Apresiasi Karakter*)**
+  - [x] Skema tabel `student_merits`: relasi siswa, kategori (akademik, olahraga/seni, karakter teladan, pramuka/religi), tingkat wilayah (sekolah s/d nasional), tanggal, bobot poin reward, foto piagam/sertifikat, status approval
+  - [x] Model Eloquent `StudentMerit` dengan relasi ke `Student`, `User` (Reporter & Approver), badge accessor, dan scopeFilter
+  - [x] Hak Akses Role Operator & Admin: Full CRUD data prestasi untuk seluruh siswa sekolah (791 siswa)
+  - [x] Hak Akses Khusus Admin (Kepala Sekolah): Approval / Pengesahan prestasi 1-klik, otomatis menambah saldo poin tatib siswa (`point_balance`)
+  - [x] Hak Akses Role Guru / Wali Kelas: Melihat data prestasi siswa di kelas binaannya secara terisolasi (Read-Only)
+  - [x] Hak Akses Role Orang Tua: Menu khusus "Buku Portofolio Prestasi Anak" (`/ortu/prestasi-anak`) menampilkan seluruh piagam dan piala ananda yang telah diverifikasi resmi
+  - [x] Ekspor Laporan Prestasi Kesiswaan: Unduh rekap format Excel (.xlsx) dan Cetak PDF Kop Surat SDN Kebonagung
 - [x] **6.5 Pengajuan Izin / Sakit Fleksibel Orang Tua & Verifikasi Multi-Role**
   - [x] Formulir pengajuan izin digital wali murid (`/ortu/pengajuan-izin/tambah`): Pemilihan jenis permohonan (Izin Keperluan Keluarga vs Sakit), rentang tanggal, penjelasan alasan, dan unggah foto surat dokter/keterangan izin
   - [x] Riwayat Pengajuan Izin Orang Tua (`/ortu/pengajuan-izin`) dengan pemantauan status approval (`pending`, `approved`, `rejected`)
@@ -262,6 +271,13 @@ Fokus: Penegakan tata tertib humanis, pengelolaan master aturan tatib, pencatata
   - [ ] Formulir laporan anonim vs terbuka
   - [ ] Enkripsi end-to-end kolom sensitif basis data via `Laravel Crypt`
   - [ ] Ruang obrolan rahasia dua arah antara pelapor anonim dan Satgas Anti-Kekerasan Sekolah
+- [x] **6.7 Surat Izin Keluar Lingkungan Sekolah di Jam Pelajaran (*Gate Passes*)**
+  - [x] Skema tabel `gate_passes`: nomor pass unik (`GP-YYYYMMDD-XXXX`), relasi siswa & rombel, kategori alasan (sakit UKS, keperluan darurat keluarga, tugas sekolah/lomba), estimasi jam keluar, jam riil keluar, identitas & kontak penjemput, penerbit (guru piket), petugas gerbang (satpam), dan status (`issued`, `departed`, `cancelled`)
+  - [x] Model Eloquent `GatePass` dengan generator nomor pass otomatis dan sinkronisasi otomatis ke kolom `checkout_time` tabel `attendances`
+  - [x] Formulir Penerbitan Gate Pass Cepat untuk Guru Piket / Wali Kelas / Operator
+  - [x] Lembar Surat Jalan Gate Pass Cetak / Pratinjau Digital Kop Surat SDN Kebonagung
+  - [x] Modul Konfirmasi 1-Klik Pos Satpam Gerbang: Buka gerbang & catat jam riil kepulangan siswa
+  - [x] Ekspor Laporan Rekapitulasi Gate Pass harian format Excel (.xlsx) dan Dokumen Resmi PDF Kop Sekolah
 
 ---
 
@@ -365,13 +381,13 @@ Fokus: Penerapan sistem di server produksi dan serah terima operasional.
 | Tahap | Deskripsi Modul / Paket Kerja | Status |
 | :---: | :--- | :---: |
 | **Tahap 1** | Inisialisasi Proyek & Fondasi Laravel 13 | ✅ Selesai (100%) |
-| **Tahap 2** | Skema Basis Data, Eloquent & Master 29 Kelas (1A-6E) | ⏳ Pending |
-| **Tahap 3** | Autentikasi Modern, RBAC & Clean White Shell | ⏳ Pending |
-| **Tahap 4** | Presensi Gerbang 3-Mode & Pemindai Kamera HP | ⏳ Pending |
-| **Tahap 5** | Direktori Siswa & Cetak Kartu Pelajar ISO CR-80 | ⏳ Pending |
-| **Tahap 6** | Kesiswaan, Presensi KBM, Tatib, Prestasi & Whistleblower | ⏳ Pending |
-| **Tahap 7** | Dasbor Analisis AI (Rule-Based & Google Gemini 1.5) | ⏳ Pending |
-| **Tahap 8** | Master GTK, Log Audit & Keamanan Siber ISO 27001 | ⏳ Pending |
+| **Tahap 2** | Skema Basis Data, Eloquent & Master 28 Kelas (1A-6E) | ✅ Selesai (100%) |
+| **Tahap 3** | Autentikasi Modern, RBAC & Clean White Shell | ✅ Selesai (100%) |
+| **Tahap 4** | Presensi Gerbang 3-Mode & Pemindai Kamera HP | ✅ Selesai (100%) |
+| **Tahap 5** | Direktori Siswa & Cetak Kartu Pelajar ISO CR-80 | ✅ Selesai (100%) |
+| **Tahap 6** | Kesiswaan, Tatib, Prestasi Siswa, Izin & Gate Passes | ⚡ Berjalan (85%) |
+| **Tahap 7** | Dasbor Analisis AI (Rule-Based & Google Gemini 1.5) | ✅ Selesai (100%) |
+| **Tahap 8** | Master GTK, Log Audit & Keamanan Siber ISO 27001 | ⚡ Berjalan (80%) |
 | **Tahap 9** | Pengujian Kualitas Sistem (Testing & QA) | ⏳ Pending |
 | **Tahap 10**| Deployment Server Produksi & Go-Live | ⏳ Pending |
 
