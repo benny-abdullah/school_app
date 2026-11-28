@@ -31,11 +31,26 @@ class AiStudentAnalysisService
     }
 
     /**
-     * Dapatkan Model Gemini yang dipilih (default: gemini-1.5-flash)
+     * Normalisasi nama model agar selalu menggunakan generasi model Gemini yang aktif
+     */
+    public static function normalizeModel(?string $model): string
+    {
+        if (empty($model)) {
+            return 'gemini-3.5-flash-lite';
+        }
+
+        return match ($model) {
+            'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.0-flash-lite' => 'gemini-3.5-flash-lite',
+            default => $model,
+        };
+    }
+
+    /**
+     * Dapatkan Model Gemini yang dipilih (default: gemini-3.5-flash-lite)
      */
     public static function getActiveModel(): string
     {
-        return AppSetting::get('gemini_model', 'gemini-1.5-flash');
+        return self::normalizeModel(AppSetting::get('gemini_model', 'gemini-3.5-flash-lite'));
     }
 
     /**
@@ -44,7 +59,7 @@ class AiStudentAnalysisService
     public static function testApiConnection(?string $apiKey = null, ?string $model = null): array
     {
         $key = $apiKey ?: self::getActiveApiKey();
-        $targetModel = $model ?: self::getActiveModel();
+        $targetModel = self::normalizeModel($model ?: self::getActiveModel());
 
         if (empty($key)) {
             return [

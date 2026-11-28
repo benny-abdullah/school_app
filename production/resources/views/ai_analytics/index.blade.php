@@ -90,8 +90,9 @@
                 <div class="md:col-span-3 space-y-1">
                     <label class="block text-xs font-bold text-slate-700">Model AI Terpilih:</label>
                     <select x-model="modelInput" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-violet-600">
-                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (Cepat & Hemat)</option>
-                        <option value="gemini-1.5-pro">Gemini 1.5 Pro (Penalaran Kompleks)</option>
+                        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (Direkomendasikan - Sangat Cepat & Aktif)</option>
+                        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Generasi Terbaru)</option>
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (Legacy Auto-Mapped)</option>
                     </select>
                 </div>
 

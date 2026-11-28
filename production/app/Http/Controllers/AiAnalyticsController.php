@@ -68,7 +68,7 @@ class AiAnalyticsController extends Controller
             'raw_api_key'    => $rawApiKey,
             'masked_api_key' => $maskedApiKey,
             'has_key'        => !empty($activeKey) && $activeKey !== 'your_gemini_api_key_here',
-            'model'          => AppSetting::get('gemini_model', 'gemini-1.5-flash'),
+            'model'          => AppSetting::get('gemini_model', 'gemini-3.5-flash-lite'),
             'status'         => AppSetting::get('gemini_status', 'standby'),
             'last_tested'    => AppSetting::get('gemini_last_tested_at', null),
         ];
@@ -132,11 +132,11 @@ class AiAnalyticsController extends Controller
 
         $request->validate([
             'gemini_api_key' => 'nullable|string',
-            'gemini_model'   => 'required|in:gemini-1.5-flash,gemini-1.5-pro',
+            'gemini_model'   => 'required|string',
         ]);
 
         $apiKey = trim($request->input('gemini_api_key', ''));
-        $model = $request->input('gemini_model', 'gemini-1.5-flash');
+        $model = \App\Services\AiStudentAnalysisService::normalizeModel($request->input('gemini_model', 'gemini-3.5-flash-lite'));
 
         if (!empty($apiKey)) {
             AppSetting::set('gemini_api_key', $apiKey, 'ai', 'Google Gemini API Key');
