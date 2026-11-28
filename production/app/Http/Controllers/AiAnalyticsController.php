@@ -73,7 +73,23 @@ class AiAnalyticsController extends Controller
             'last_tested'    => AppSetting::get('gemini_last_tested_at', null),
         ];
 
-        return view('ai_analytics.index', compact('context', 'rombelStats', 'riskStudents', 'aiConfig'));
+        // Daftar siswa aktif untuk Generator Pesan & Surat Cerdas
+        $user = Auth::user();
+        if ($user->isGuru()) {
+            $myClassroom = $user->homeroomClassroom ?? Classroom::where('code', $user->additional_info['classroom'] ?? '5A')->first();
+            $studentsList = Student::where('classroom_id', $myClassroom?->id)
+                ->where('status', 'active')
+                ->with('classroom:id,code,name')
+                ->orderBy('name')
+                ->get(['id', 'nisn', 'name', 'classroom_id', 'guardian_name', 'guardian_phone']);
+        } else {
+            $studentsList = Student::where('status', 'active')
+                ->with('classroom:id,code,name')
+                ->orderBy('name')
+                ->get(['id', 'nisn', 'name', 'classroom_id', 'guardian_name', 'guardian_phone']);
+        }
+
+        return view('ai_analytics.index', compact('context', 'rombelStats', 'riskStudents', 'aiConfig', 'studentsList', 'classrooms'));
     }
 
     /**
