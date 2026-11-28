@@ -186,6 +186,13 @@ Fokus: Pembangunan mesin scanner presensi gerbang, WebRTC kamera HP, dan otomati
   - [x] Getar Haptic HP ganda `[70ms, 40ms, 70ms]` & audio chime feedback Web Audio API sintetis (C-E-G chime, beep 880Hz, buzz 180Hz)
   - [x] Fitur *Auto-Continuous Scan* dengan jeda anti-duplikasi 2.5 detik
   - [x] Otomasi hemat baterai (kamera mati saat pindah menu atau switch tab)
+- [x] **4.4 Modul Rekapitulasi & Monitoring Presensi Siswa Multi-Role (`/operator/attendances`)**
+  - [x] Halaman monitoring presensi harian untuk Role Admin (Kepala Sekolah) & Operator Sekolah
+  - [x] Toolbar filter cerdas: Filter Tanggal, Filter Rombel (1A s/d 6E), Filter Status Kehadiran (Hadir, Terlambat, Izin, Sakit, Alpa), Pencarian Nama/NISN
+  - [x] 6 Kartu KPI Presensi Dinamis Riil Sekolah: Target Siswa (791), Hadir Tepat Waktu, Terlambat Gerbang, Izin & Sakit, Belum Presensi, dan Rasio Tingkat Kehadiran Efektif
+  - [x] Modal Catat Presensi Manual: Input izin/sakit/alpa secara langsung oleh Operator/Admin
+  - [x] Ekspor Laporan Presensi Resmi: Unduh Excel (.xlsx) dan Cetak PDF Kop Surat SDN Kebonagung
+  - [x] Sinkronisasi Presensi Dasbor Guru: Data kehadiran kelas binaan 100% dinamis terhubung ke database `attendances` (menghapus mapping mock statis)
 
 ---
 
@@ -243,11 +250,13 @@ Fokus: Penegakan tata tertib humanis, pengelolaan master aturan tatib, pencatata
 - [ ] **6.4 Modul Portofolio & Bank Prestasi (*Merit Points*)**
   - [ ] Input prestasi akademik & non-akademik (Juara Lomba, Pramuka, Karakter Positif)
   - [ ] Penambahan Merit Points yang dapat mereduksi (*offset*) poin pelanggaran ringan
-- [ ] **6.5 Pengajuan Izin / Sakit Fleksibel Orang Tua & Digital Gate Pass**
-  - [ ] Formulir izin sakit mandiri 1 hari (kuota maks 2x/semester tanpa surat dokter)
-  - [ ] Formulir izin sakit >1 hari (wajib unggah surat dokter)
-  - [ ] Verifikasi izin 1-klik oleh Wali Kelas
-  - [ ] Penerbitan Digital Gate Pass QR saat siswa dijemput pulang cepat
+- [x] **6.5 Pengajuan Izin / Sakit Fleksibel Orang Tua & Verifikasi Multi-Role**
+  - [x] Formulir pengajuan izin digital wali murid (`/ortu/pengajuan-izin/tambah`): Pemilihan jenis permohonan (Izin Keperluan Keluarga vs Sakit), rentang tanggal, penjelasan alasan, dan unggah foto surat dokter/keterangan izin
+  - [x] Riwayat Pengajuan Izin Orang Tua (`/ortu/pengajuan-izin`) dengan pemantauan status approval (`pending`, `approved`, `rejected`)
+  - [x] Modul Verifikasi & Approval Wali Kelas (`/guru/pengajuan-izin`): Fitur 1-klik Setujui / Tolak izin siswa kelas asuhan
+  - [x] Sinkronisasi Otomatis ke Presensi Basis Data: Saat izin disetujui wali kelas, sistem otomatis mencatat rekaman kehadiran siswa pada tabel `attendances` sebagai status `Izin` atau `Sakit`
+  - [x] Direktori Pengawasan Izin Sekolah untuk Admin & Operator (`/operator/permissions`): Filter rombel 1A-6E, status, jenis izin, dan pencarian siswa
+  - [x] Ekspor Laporan Izin Kesiswaan Resmi: Unduh rekapitulasi izin format Excel (.xlsx) dan Cetak PDF Kop Surat SDN Kebonagung
 - [ ] **6.6 Pusat Aduan & Whistleblower Terenkripsi AES-256 (Anti-Bullying)**
   - [ ] Formulir laporan anonim vs terbuka
   - [ ] Enkripsi end-to-end kolom sensitif basis data via `Laravel Crypt`

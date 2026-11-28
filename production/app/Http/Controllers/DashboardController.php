@@ -52,13 +52,22 @@ class DashboardController extends Controller
             'wali'    => Classroom::whereNotNull('homeroom_teacher_id')->count(),
         ];
 
+        // Statistik Presensi Riil Hari Ini dari Database MySQL
+        $today = Carbon::today('Asia/Jakarta');
+        $todayAttendances = Attendance::whereDate('date', $today)->get();
+        $presentCount = $todayAttendances->where('status', 'Hadir')->count();
+        $lateCount = $todayAttendances->where('status', 'Terlambat')->count();
+        $sickPermCount = $todayAttendances->whereIn('status', ['Izin', 'Sakit'])->count();
+        $alpaCount = $todayAttendances->where('status', 'Alpa')->count();
+        $attendanceRate = $totalStudents > 0 ? round((($presentCount + $lateCount) / $totalStudents) * 100, 1) : 0;
+
         $attendanceStats = [
             'total'           => $totalStudents,
-            'present'         => round($totalStudents * 0.965),
-            'late'            => 4,
-            'sick_permission' => 12,
-            'absent'          => 0,
-            'rate'            => 98.4,
+            'present'         => $presentCount,
+            'late'            => $lateCount,
+            'sick_permission' => $sickPermCount,
+            'absent'          => $alpaCount,
+            'rate'            => $attendanceRate,
         ];
 
         return view('admin.dashboard', compact(
@@ -135,45 +144,62 @@ class DashboardController extends Controller
         $classroom = $user->homeroomClassroom 
             ?? Classroom::where('code', $user->additional_info['classroom'] ?? '5A')->first();
 
-        $realStudents = \App\Models\Student::where('classroom_id', $classroom?->id)->get();
-
-        if ($realStudents->count() > 0) {
-            $students = $realStudents->map(function ($s) {
-                return [
-                    'nisn'   => $s->nisn,
-                    'name'   => $s->name,
-                    'gender' => $s->gender,
-                    'status' => 'Hadir',
-                    'time'   => '06:' . rand(35, 55) . ' WIB',
-                    'notes'  => 'Tepat Waktu',
-                    'photo'  => $s->photo,
-                ];
-            })->toArray();
-        } else {
-            $students = [
-                ['nisn' => '0081234567', 'name' => 'Ahmad Rifai', 'gender' => 'L', 'status' => 'Hadir', 'time' => '06:42 WIB', 'notes' => 'Tepat Waktu', 'photo' => null],
-                ['nisn' => '0081234568', 'name' => 'Aisyah Putri Maharani', 'gender' => 'P', 'status' => 'Hadir', 'time' => '06:35 WIB', 'notes' => 'Tepat Waktu', 'photo' => null],
-                ['nisn' => '0081234569', 'name' => 'Bima Sakti Pratama', 'gender' => 'L', 'status' => 'Hadir', 'time' => '06:48 WIB', 'notes' => 'Tepat Waktu', 'photo' => null],
-                ['nisn' => '0081234570', 'name' => 'Citra Dewi Lestari', 'gender' => 'P', 'status' => 'Izin', 'time' => '-', 'notes' => 'Lomba Pramuka Kota', 'photo' => null],
-                ['nisn' => '0081234571', 'name' => 'Dewa Raditya Ananta', 'gender' => 'L', 'status' => 'Hadir', 'time' => '06:55 WIB', 'notes' => 'Tepat Waktu', 'photo' => null],
-                ['nisn' => '0081234572', 'name' => 'Eka Nur Fadilah', 'gender' => 'P', 'status' => 'Hadir', 'time' => '06:40 WIB', 'notes' => 'Tepat Waktu', 'photo' => null],
-                ['nisn' => '0081234573', 'name' => 'Fathan Al Farisi', 'gender' => 'L', 'status' => 'Terlambat', 'time' => '07:05 WIB', 'notes' => 'Ban Sepeda Bocor (+5m)', 'photo' => null],
-                ['nisn' => '0081234574', 'name' => 'Gita Kirana Salsabila', 'gender' => 'P', 'status' => 'Hadir', 'time' => '06:38 WIB', 'notes' => 'Tepat Waktu', 'photo' => null],
-                ['nisn' => '0081234575', 'name' => 'Haikal Zaidan', 'gender' => 'L', 'status' => 'Sakit', 'time' => '-', 'notes' => 'Surat Dokter Terlampir', 'photo' => null],
-                ['nisn' => '0081234576', 'name' => 'Indah Kusuma Wardani', 'gender' => 'P', 'status' => 'Hadir', 'time' => '06:44 WIB', 'notes' => 'Tepat Waktu', 'photo' => null],
-            ];
+        if (!$classroom) {
+            $classroom = Classroom::first();
         }
 
-        return [$user, $classroom, $students];
+        $today = Carbon::today('Asia/Jakarta');
+
+        // Ambil seluruh siswa aktif di rombel binaan beserta data presensi riil hari ini
+        $realStudents = \App\Models\Student::where('classroom_id', $classroom?->id)
+            ->with(['todayAttendance'])
+            ->orderBy('name')
+            ->get();
+
+        $students = $realStudents->map(function ($s) {
+            $att = $s->todayAttendance;
+
+            if ($att) {
+                $status = $att->status; // 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'
+                $time = $att->checkin_time ? ($att->checkin_time . (str_contains($att->checkin_time, 'WIB') ? '' : ' WIB')) : '-';
+                $notes = $att->notes ?? ($att->status === 'Terlambat' ? 'Terlambat ' . ($att->late_minutes ?? 0) . ' Menit' : 'Tepat Waktu');
+            } else {
+                $status = 'Belum Hadir';
+                $time = '--:-- WIB';
+                $notes = 'Belum Melakukan Presensi';
+            }
+
+            return [
+                'id'     => $s->id,
+                'nisn'   => $s->nisn,
+                'name'   => $s->name,
+                'gender' => $s->gender,
+                'status' => $status,
+                'time'   => $time,
+                'notes'  => $notes,
+                'photo'  => $s->photo,
+            ];
+        })->toArray();
+
+        // Hitung statistik presensi rombel hari ini dari basis data
+        $stats = [
+            'total_students' => count($students),
+            'present_count'  => collect($students)->where('status', 'Hadir')->count(),
+            'late_count'     => collect($students)->where('status', 'Terlambat')->count(),
+            'sick_permission'=> collect($students)->whereIn('status', ['Izin', 'Sakit'])->count(),
+            'unattended'     => collect($students)->where('status', 'Belum Hadir')->count(),
+        ];
+
+        return [$user, $classroom, $students, $stats];
     }
 
     /**
-     * Dashboard Guru & Wali Kelas (Dinamis Berdasarkan Relasi Database Rombel)
+     * Dashboard Guru & Wali Kelas (Dinamis Berdasarkan Relasi Database Rombel & Tabel Attendances)
      */
     public function guru()
     {
-        [$user, $classroom, $students5A] = $this->getGuruClassroomAndStudents();
-        return view('guru.dashboard', compact('classroom', 'students5A'));
+        [$user, $classroom, $students5A, $stats] = $this->getGuruClassroomAndStudents();
+        return view('guru.dashboard', compact('classroom', 'students5A', 'stats'));
     }
 
     /**

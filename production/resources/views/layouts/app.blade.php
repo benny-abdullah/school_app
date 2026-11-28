@@ -152,6 +152,21 @@
                         <span class="sidebar-text">Cetak Kartu Siswa (CR-80)</span>
                         <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">CR-80</span>
                     </a>
+                    <a href="{{ route('attendances.index') }}" class="nav-link {{ request()->routeIs('attendances.*') ? 'active' : '' }}">
+                        <i class="bi bi-calendar-check text-base mr-3 text-emerald-500"></i>
+                        <span class="sidebar-text">Rekap Presensi Siswa</span>
+                        <span class="ml-auto text-[10px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-bold">Presensi</span>
+                    </a>
+                    <a href="{{ route('permissions.index') }}" class="nav-link {{ request()->routeIs('permissions.*') ? 'active' : '' }}">
+                        <i class="bi bi-file-earmark-medical text-base mr-3 text-purple-500"></i>
+                        <span class="sidebar-text">Izin & Sakit Siswa</span>
+                        @php $sidebarPendingPerms = \App\Models\StudentPermission::where('status', 'pending')->count(); @endphp
+                        @if($sidebarPendingPerms > 0)
+                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingPerms }} Izin</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full font-bold">Izin</span>
+                        @endif
+                    </a>
                     <a href="{{ route('violations.index') }}" class="nav-link {{ request()->routeIs('violations.*') ? 'active' : '' }}">
                         <i class="bi bi-journal-check text-base mr-3 text-rose-500"></i>
                         <span class="sidebar-text">Pelanggaran Kesiswaan</span>
@@ -208,6 +223,21 @@
                         <span class="sidebar-text">Cetak Kartu Siswa (CR-80)</span>
                         <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">CR-80</span>
                     </a>
+                    <a href="{{ route('attendances.index') }}" class="nav-link {{ request()->routeIs('attendances.*') ? 'active' : '' }}">
+                        <i class="bi bi-calendar-check text-base mr-3 text-emerald-500"></i>
+                        <span class="sidebar-text">Rekap Presensi Siswa</span>
+                        <span class="ml-auto text-[10px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-bold">Presensi</span>
+                    </a>
+                    <a href="{{ route('permissions.index') }}" class="nav-link {{ request()->routeIs('permissions.*') ? 'active' : '' }}">
+                        <i class="bi bi-file-earmark-medical text-base mr-3 text-purple-500"></i>
+                        <span class="sidebar-text">Izin & Sakit Siswa</span>
+                        @php $sidebarPendingPerms = \App\Models\StudentPermission::where('status', 'pending')->count(); @endphp
+                        @if($sidebarPendingPerms > 0)
+                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingPerms }} Izin</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full font-bold">Izin</span>
+                        @endif
+                    </a>
                     <a href="{{ route('violations.index') }}" class="nav-link {{ request()->routeIs('violations.*') ? 'active' : '' }}">
                         <i class="bi bi-journal-check text-base mr-3 text-rose-500"></i>
                         <span class="sidebar-text">Pelanggaran Kesiswaan</span>
@@ -254,6 +284,19 @@
                         <span class="sidebar-text">Catatan & Pelanggaran Siswa</span>
                         <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Tatib</span>
                     </a>
+                    <a href="{{ route('guru.permissions.index') }}" class="nav-link {{ request()->routeIs('guru.permissions.*') ? 'active' : '' }}">
+                        <i class="bi bi-file-earmark-medical text-base mr-3 text-purple-500"></i>
+                        <span class="sidebar-text">Verifikasi Izin Siswa</span>
+                        @php 
+                            $guruClassId = Auth::user()->homeroomClassroom?->id ?? \App\Models\Classroom::where('code', Auth::user()->additional_info['classroom'] ?? '5A')->value('id');
+                            $sidebarGuruPendingPerms = \App\Models\StudentPermission::whereHas('student', fn($q) => $q->where('classroom_id', $guruClassId))->where('status', 'pending')->count();
+                        @endphp
+                        @if($sidebarGuruPendingPerms > 0)
+                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarGuruPendingPerms }} Pnd</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full font-bold">Izin</span>
+                        @endif
+                    </a>
 
                 @elseif(Auth::user()->isOrangTua())
                     <!-- Menu Orang Tua -->
@@ -270,10 +313,10 @@
                         <i class="bi bi-book-half text-base mr-3 text-amber-500"></i>
                         <span class="sidebar-text">Buku Saku & Tatib Anak</span>
                     </a>
-                    <a href="#" class="nav-link text-slate-400 cursor-not-allowed" title="Tahap Berikutnya">
-                        <i class="bi bi-file-earmark-medical text-base mr-3 text-slate-400"></i>
+                    <a href="{{ route('ortu.permissions.index') }}" class="nav-link {{ request()->routeIs('ortu.permissions.*') ? 'active' : '' }}">
+                        <i class="bi bi-file-earmark-medical text-base mr-3 text-purple-500"></i>
                         <span class="sidebar-text">Pengajuan Izin / Sakit</span>
-                        <span class="ml-auto text-[10px] bg-slate-100 text-slate-400 px-1.5 py-0.5 rounded font-bold">Soon</span>
+                        <span class="ml-auto text-[10px] bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full font-bold">Aktif</span>
                     </a>
                     <a href="#" class="nav-link text-slate-400 cursor-not-allowed" title="Tahap Berikutnya">
                         <i class="bi bi-shield-shaded text-base mr-3 text-slate-400"></i>

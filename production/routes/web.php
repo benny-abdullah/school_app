@@ -75,6 +75,17 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:operator,admin')->group(function () {
         Route::get('/operator/dashboard', [DashboardController::class, 'operator'])->name('operator.dashboard');
 
+        // Monitoring & Rekapitulasi Presensi Kesiswaan (Operator & Admin)
+        Route::get('operator/attendances-export/pdf', [\App\Http\Controllers\AttendanceController::class, 'exportPdf'])->name('attendances.export.pdf');
+        Route::get('operator/attendances-export/excel', [\App\Http\Controllers\AttendanceController::class, 'exportExcel'])->name('attendances.export.excel');
+        Route::post('operator/attendances/manual', [\App\Http\Controllers\AttendanceController::class, 'storeManual'])->name('attendances.manual');
+        Route::get('operator/attendances', [\App\Http\Controllers\AttendanceController::class, 'index'])->name('attendances.index');
+
+        // Direktori Izin & Sakit Siswa Seluruh Sekolah (Operator & Admin)
+        Route::get('operator/permissions-export/pdf', [\App\Http\Controllers\StudentPermissionController::class, 'exportPdf'])->name('permissions.export.pdf');
+        Route::get('operator/permissions-export/excel', [\App\Http\Controllers\StudentPermissionController::class, 'exportExcel'])->name('permissions.export.excel');
+        Route::get('operator/permissions', [\App\Http\Controllers\StudentPermissionController::class, 'indexAdmin'])->name('permissions.index');
+
         // Master Data GTK (Guru & Tenaga Kependidikan - Operator & Admin)
         Route::get('operator/gtk-export/pdf', [\App\Http\Controllers\GtkController::class, 'exportPdf'])->name('gtk.export.pdf');
         Route::get('operator/gtk-export/excel', [\App\Http\Controllers\GtkController::class, 'exportExcel'])->name('gtk.export.excel');
@@ -110,6 +121,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/guru/dashboard', [DashboardController::class, 'guru'])->name('guru.dashboard');
         Route::get('/guru/attendance-export/pdf', [DashboardController::class, 'exportGuruAttendancePdf'])->name('guru.attendance.export.pdf');
         Route::get('/guru/attendance-export/excel', [DashboardController::class, 'exportGuruAttendanceExcel'])->name('guru.attendance.export.excel');
+        Route::get('/guru/pengajuan-izin', [\App\Http\Controllers\StudentPermissionController::class, 'indexWalikelas'])->name('guru.permissions.index');
     });
 
     // Modul Presensi Gerbang 3-Mode & Pemindai Barcode (Admin, Operator, & Guru/Wali Kelas)
@@ -117,6 +129,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/scanner', [\App\Http\Controllers\ScannerController::class, 'index'])->name('scanner.index');
         Route::post('/scanner/scan', [\App\Http\Controllers\ScannerController::class, 'scan'])->name('scanner.scan');
         Route::get('/scanner/search-students', [\App\Http\Controllers\ScannerController::class, 'searchStudents'])->name('scanner.search');
+
+        // Approval Izin Siswa (Wali Kelas, Operator & Admin)
+        Route::post('/permissions/{permission}/approve', [\App\Http\Controllers\StudentPermissionController::class, 'approve'])->name('permissions.approve');
+        Route::post('/permissions/{permission}/reject', [\App\Http\Controllers\StudentPermissionController::class, 'reject'])->name('permissions.reject');
 
         // Halaman Khusus Mandiri Analisis Data AI & Kesiswaan (Eksklusif Admin, Operator, Guru)
         Route::get('/ai-analytics', [\App\Http\Controllers\AiAnalyticsController::class, 'index'])->name('ai.analytics.index');
@@ -139,5 +155,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/ortu/profil-anak/update-photo', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'updatePhoto'])->name('ortu.child.update_photo');
         Route::delete('/ortu/profil-anak', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'destroy'])->name('ortu.child.destroy');
         Route::get('/ortu/pelanggaran-anak', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'violations'])->name('ortu.child.violations');
+        Route::get('/ortu/pengajuan-izin', [\App\Http\Controllers\StudentPermissionController::class, 'indexOrtu'])->name('ortu.permissions.index');
+        Route::get('/ortu/pengajuan-izin/tambah', [\App\Http\Controllers\StudentPermissionController::class, 'createOrtu'])->name('ortu.permissions.create');
+        Route::post('/ortu/pengajuan-izin', [\App\Http\Controllers\StudentPermissionController::class, 'storeOrtu'])->name('ortu.permissions.store');
     });
 });

@@ -61,6 +61,14 @@ class Student extends Model
     }
 
     /**
+     * Relasi ke Pengajuan Izin / Sakit Siswa
+     */
+    public function permissions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StudentPermission::class);
+    }
+
+    /**
      * Presensi Hari Ini
      */
     public function todayAttendance(): \Illuminate\Database\Eloquent\Relations\HasOne

@@ -26,10 +26,10 @@
                 <i class="bi bi-person-vcard text-rose-600"></i>
                 <span>Biodata & Edit Foto Anak</span>
             </a>
-            <button type="button" class="btn-primary px-4 py-2.5 text-xs flex items-center gap-2 cursor-pointer shadow-xs">
+            <a href="{{ route('ortu.permissions.create') }}" class="btn-primary px-4 py-2.5 text-xs flex items-center gap-2 cursor-pointer shadow-xs">
                 <i class="bi bi-envelope-paper-fill"></i>
                 <span>Ajukan Surat Izin / Sakit</span>
-            </button>
+            </a>
         </div>
     </div>
 

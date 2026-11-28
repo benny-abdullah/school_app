@@ -40,30 +40,30 @@
         </div>
     </div>
 
-    <!-- Quick Stats Cards -->
+    <!-- Quick Stats Cards (Dinamis Database Riil) -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <div class="card p-4">
             <span class="text-[11px] font-bold text-slate-500 uppercase">Total Siswa {{ $classroom->code ?? '' }}</span>
-            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">{{ $classroom->total_students ?? 30 }}</div>
+            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">{{ $stats['total_students'] ?? ($classroom->total_students ?? 0) }}</div>
             <p class="text-[11px] text-slate-400 mt-0.5">Kapasitas Maksimal {{ $classroom->capacity ?? 32 }}</p>
         </div>
 
         <div class="card p-4">
             <span class="text-[11px] font-bold text-slate-500 uppercase">Hadir Tepat Waktu</span>
-            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-emerald-600">27</div>
+            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-emerald-600">{{ $stats['present_count'] ?? 0 }}</div>
             <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Sebelum 07:00 WIB</p>
         </div>
 
         <div class="card p-4">
-            <span class="text-[11px] font-bold text-slate-500 uppercase">Terlambat</span>
-            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-amber-500">1</div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase">Terlambat Gerbang</span>
+            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-amber-500">{{ $stats['late_count'] ?? 0 }}</div>
             <p class="text-[11px] text-amber-600 font-semibold mt-0.5">Toleransi s/d 07:15</p>
         </div>
 
         <div class="card p-4">
-            <span class="text-[11px] font-bold text-slate-500 uppercase">Izin / Sakit</span>
-            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-blue-600">2</div>
-            <p class="text-[11px] text-blue-600 font-semibold mt-0.5">Surat Terverifikasi</p>
+            <span class="text-[11px] font-bold text-slate-500 uppercase">Izin / Sakit / Belum</span>
+            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-blue-600">{{ $stats['sick_permission'] ?? 0 }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">{{ $stats['unattended'] ?? 0 }} Siswa Belum Presensi</p>
         </div>
     </div>
 
@@ -136,6 +136,14 @@
                                 @elseif($s['status'] === 'Sakit')
                                     <span class="status-badge status-sakit">
                                         <i class="bi bi-bandaid-fill"></i> Sakit
+                                    </span>
+                                @elseif($s['status'] === 'Alpa')
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                                        <i class="bi bi-x-circle-fill"></i> Alpa
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200">
+                                        <i class="bi bi-dash-circle"></i> Belum Hadir
                                     </span>
                                 @endif
                             </td>
