@@ -53,6 +53,14 @@ class Student extends Model
     }
 
     /**
+     * Relasi ke Catatan Pelanggaran Kedisiplinan Siswa
+     */
+    public function violations(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(DisciplineViolation::class);
+    }
+
+    /**
      * Presensi Hari Ini
      */
     public function todayAttendance(): \Illuminate\Database\Eloquent\Relations\HasOne

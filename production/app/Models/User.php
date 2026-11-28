@@ -86,6 +86,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Relasi ke Pelanggaran yang Dilaporkan oleh User
+     */
+    public function reportedViolations(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(DisciplineViolation::class, 'reporter_id');
+    }
+
+    /**
+     * Relasi ke Pelanggaran yang Disetujui oleh User (Kepsek)
+     */
+    public function approvedViolations(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(DisciplineViolation::class, 'approved_by');
+    }
+
+    /**
      * URL Avatar Foto Profil
      */
     public function getAvatarUrlAttribute(): ?string

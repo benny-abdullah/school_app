@@ -210,25 +210,44 @@ Fokus: Pengelolaan data siswa skala besar dan pencetakan kartu fisik standar per
 
 ---
 
-## ⚖️ Tahap 6: Kesiswaan, Presensi KBM, Tatib, Prestasi & Whistleblower
-Fokus: Penegakan tata tertib humanis, pencegahan membolos, portofolio prestasi, dan perlindungan siswa.
+## ⚖️ Tahap 6: Modul Kedisiplinan Kesiswaan, Tata Tertib & Buku Saku Digital Multi-Role
+Fokus: Penegakan tata tertib humanis, pengelolaan master aturan tatib, pencatatan insiden pelanggaran siswa dengan sistem persetujuan (approval) berjenjang, dan transparansi buku saku untuk orang tua.
 
-- [ ] **6.1 Presensi KBM Jam Mapel & Deteksi Membolos**
+- [x] **6.1 Master Data Aturan Tata Tertib & Kedisiplinan (Master Tatib - Eksklusif Role Admin)**
+  - [x] Skema tabel `discipline_rules`: Kode unik aturan (`TAT-R01`, `TAT-S01`, `TAT-B01`), Kategori (`ringan`, `sedang`, `berat`), Nama/Deskripsi Pelanggaran, Bobot Poin Pengurang (-2 s/d -50 poin), Rekomendasi Tindakan Pembinaan, Status Keaktifan
+  - [x] Model Eloquent `DisciplineRule` & Database Seeder 15+ Aturan Tatib Resmi Sekolah Dasar (Tata Tertib SDN Kebonagung)
+  - [x] CRUD Master Aturan Tatib khusus Kepala Sekolah (Admin): Direktori aturan, Form Tambah Aturan, Form Edit Aturan, Toggle Aktif/Nonaktif, Hapus Aman
+  - [x] Filter direktori aturan berdasarkan Kategori (Ringan, Sedang, Berat) & Pencarian teks
+- [x] **6.2 Transaksi Pencatatan Pelanggaran Siswa & Sistem Approval Berjenjang**
+  - [x] Skema tabel `discipline_violations`: Relasi `student_id` (791 Siswa), `discipline_rule_id`, `reporter_id` (Guru/Operator/Admin), `approved_by` (Kepsek), Tanggal/Jam Insiden, Lokasi Kejadian, Kronologi Catatan, Unggah Foto Bukti, Poin Pengurang, Status Approval (`pending`, `approved`, `rejected`), Catatan Pengesahan Kepsek, Tindakan Pembinaan Nyata
+  - [x] Model Eloquent `DisciplineViolation` dengan relasi ke `Student`, `DisciplineRule`, `User` (Reporter & Approver)
+  - [x] Hak Akses Role Admin (Kepala Sekolah):
+    - [x] Full CRUD data pelanggaran seluruh siswa di sekolah
+    - [x] **Modul Verifikasi & Approval 1-Klik**: Menyetujui (*Approve*) atau Menolak (*Reject*) laporan pelanggaran dari guru/operator
+    - [x] Sinkronisasi Saldo Poin Otomatis: Poin siswa HANYA berkurang dari `students.point_balance` saat status diverifikasi *Approved* oleh Kepsek
+    - [x] Generator Dokumen Resmi Cetak Surat Panggilan Orang Tua (SP-1, SP-2, SP-3) format PDF Kop Surat
+  - [x] Hak Akses Role Guru / Wali Kelas:
+    - [x] Formulir Pencatatan Pelanggaran Siswa: Pencarian cepat siswa (791 siswa / filter rombel binaan), pemilihan jenis pelanggaran dari master, unggah foto bukti, input kronologi kejadian
+    - [x] Direktori Pelanggaran Rombel: Memantau daftar pelanggaran siswa di kelas asuhannya dan status persetujuan dari Kepala Sekolah
+  - [x] Hak Akses Role Operator Sekolah (Tata Usaha):
+    - [x] Formulir Pencatatan Pelanggaran Siswa & Monitoring Status Approval
+    - [x] Ekspor Laporan Rekapitulasi Pelanggaran Kesiswaan (Download PDF & Download Excel .xlsx)
+  - [x] Hak Akses Role Orang Tua / Wali Murid:
+    - [x] Menu Khusus **"Buku Saku & Kedisiplinan Anak"** (`/ortu/pelanggaran-anak`)
+    - [x] Proteksi *Strict Zero-IDOR*: Wali murid HANYA dapat melihat rekaman riwayat pelanggaran anak kandungnya sendiri
+    - [x] Transparansi Poin Tatib: Menampilkan saldo poin tatib aktif ananda, daftar pelanggaran yang telah disetujui, tanggal kejadian, serta tindakan pembinaan yang diberikan guru/sekolah
+- [ ] **6.3 Presensi KBM Jam Mapel & Deteksi Membolos**
   - [ ] Pemilih mata pelajaran aktif & sinkronisasi data presensi gerbang pagi
   - [ ] Fitur Lapor Membolos ke BK (+10 poin tatib, log audit, notifikasi darurat)
-- [ ] **6.2 Modul Kedisiplinan & Generator Surat Peringatan (SP)**
-  - [ ] Buku saku poin tatib per siswa (kategori Pelanggaran Ringan, Sedang, Berat)
-  - [ ] Evaluasi kumulatif poin tatib otomatis (Ambang batas SP-1, SP-2, SP-3 / Panggilan Orang Tua)
-  - [ ] Generator dokumen resmi cetak Surat Panggilan Orang Tua & Rekomendasi Home Visit BK
-- [ ] **6.3 Modul Portofolio & Bank Prestasi (*Merit Points*)**
+- [ ] **6.4 Modul Portofolio & Bank Prestasi (*Merit Points*)**
   - [ ] Input prestasi akademik & non-akademik (Juara Lomba, Pramuka, Karakter Positif)
   - [ ] Penambahan Merit Points yang dapat mereduksi (*offset*) poin pelanggaran ringan
-- [ ] **6.4 Pengajuan Izin / Sakit Fleksibel Orang Tua & Digital Gate Pass**
+- [ ] **6.5 Pengajuan Izin / Sakit Fleksibel Orang Tua & Digital Gate Pass**
   - [ ] Formulir izin sakit mandiri 1 hari (kuota maks 2x/semester tanpa surat dokter)
   - [ ] Formulir izin sakit >1 hari (wajib unggah surat dokter)
   - [ ] Verifikasi izin 1-klik oleh Wali Kelas
   - [ ] Penerbitan Digital Gate Pass QR saat siswa dijemput pulang cepat
-- [ ] **6.5 Pusat Aduan & Whistleblower Terenkripsi AES-256 (Anti-Bullying)**
+- [ ] **6.6 Pusat Aduan & Whistleblower Terenkripsi AES-256 (Anti-Bullying)**
   - [ ] Formulir laporan anonim vs terbuka
   - [ ] Enkripsi end-to-end kolom sensitif basis data via `Laravel Crypt`
   - [ ] Ruang obrolan rahasia dua arah antara pelapor anonim dan Satgas Anti-Kekerasan Sekolah

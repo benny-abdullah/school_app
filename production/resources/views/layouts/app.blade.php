@@ -119,6 +119,11 @@
                         <span class="sidebar-text">Manajemen User</span>
                         <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Admin</span>
                     </a>
+                    <a href="{{ route('admin.discipline-rules.index') }}" class="nav-link {{ request()->routeIs('admin.discipline-rules.*') ? 'active' : '' }}">
+                        <i class="bi bi-shield-check text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Master Aturan Tatib</span>
+                        <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Tatib</span>
+                    </a>
                     <a href="{{ route('admin.logs.index') }}" class="nav-link {{ request()->routeIs('admin.logs.*') ? 'active' : '' }}">
                         <i class="bi bi-journal-text text-base mr-3 text-indigo-500"></i>
                         <span class="sidebar-text">Log Aktifitas Sistem</span>
@@ -146,6 +151,16 @@
                         <i class="bi bi-person-badge-fill text-base mr-3 text-rose-500"></i>
                         <span class="sidebar-text">Cetak Kartu Siswa (CR-80)</span>
                         <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">CR-80</span>
+                    </a>
+                    <a href="{{ route('violations.index') }}" class="nav-link {{ request()->routeIs('violations.*') ? 'active' : '' }}">
+                        <i class="bi bi-journal-check text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Pelanggaran Kesiswaan</span>
+                        @php $sidebarPendingViolations = \App\Models\DisciplineViolation::where('approval_status', 'pending')->count(); @endphp
+                        @if($sidebarPendingViolations > 0)
+                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingViolations }} Pnd</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-bold">Tatib</span>
+                        @endif
                     </a>
                     <a href="{{ route('scanner.index') }}" class="nav-link {{ request()->routeIs('scanner.*') ? 'active' : '' }}">
                         <i class="bi bi-upc-scan text-base mr-3 text-emerald-500"></i>
@@ -193,6 +208,16 @@
                         <span class="sidebar-text">Cetak Kartu Siswa (CR-80)</span>
                         <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">CR-80</span>
                     </a>
+                    <a href="{{ route('violations.index') }}" class="nav-link {{ request()->routeIs('violations.*') ? 'active' : '' }}">
+                        <i class="bi bi-journal-check text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Pelanggaran Kesiswaan</span>
+                        @php $sidebarPendingViolations = \App\Models\DisciplineViolation::where('approval_status', 'pending')->count(); @endphp
+                        @if($sidebarPendingViolations > 0)
+                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingViolations }} Pnd</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-bold">Tatib</span>
+                        @endif
+                    </a>
                     <a href="{{ route('scanner.index') }}" class="nav-link {{ request()->routeIs('scanner.*') ? 'active' : '' }}">
                         <i class="bi bi-upc-scan text-base mr-3 text-emerald-500"></i>
                         <span class="sidebar-text">Scanner Gerbang</span>
@@ -224,10 +249,10 @@
                         <span class="sidebar-text">Analisis AI Kesiswaan</span>
                         <span class="ml-auto text-[10px] bg-violet-50 text-violet-700 px-2 py-0.5 rounded-full font-bold">AI</span>
                     </a>
-                    <a href="#" class="nav-link text-slate-400 cursor-not-allowed" title="Tahap Berikutnya">
-                        <i class="bi bi-chat-square-text text-base mr-3 text-slate-400"></i>
-                        <span class="sidebar-text">Catatan Karakter & Tatib</span>
-                        <span class="ml-auto text-[10px] bg-slate-100 text-slate-400 px-1.5 py-0.5 rounded font-bold">Soon</span>
+                    <a href="{{ route('violations.index') }}" class="nav-link {{ request()->routeIs('violations.*') ? 'active' : '' }}">
+                        <i class="bi bi-journal-check text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Catatan & Pelanggaran Siswa</span>
+                        <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Tatib</span>
                     </a>
 
                 @elseif(Auth::user()->isOrangTua())
@@ -240,6 +265,10 @@
                     <a href="{{ route('ortu.child.profile') }}" class="nav-link {{ request()->routeIs('ortu.child.*') ? 'active' : '' }}">
                         <i class="bi bi-person-vcard text-base mr-3 text-slate-400"></i>
                         <span class="sidebar-text">Biodata & Profil Anak</span>
+                    </a>
+                    <a href="{{ route('ortu.child.violations') }}" class="nav-link {{ request()->routeIs('ortu.child.violations') ? 'active' : '' }}">
+                        <i class="bi bi-book-half text-base mr-3 text-amber-500"></i>
+                        <span class="sidebar-text">Buku Saku & Tatib Anak</span>
                     </a>
                     <a href="#" class="nav-link text-slate-400 cursor-not-allowed" title="Tahap Berikutnya">
                         <i class="bi bi-file-earmark-medical text-base mr-3 text-slate-400"></i>

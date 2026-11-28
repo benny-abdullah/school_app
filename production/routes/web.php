@@ -63,6 +63,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/logs-export/pdf', [\App\Http\Controllers\Admin\ActivityLogController::class, 'exportPdf'])->name('admin.logs.export.pdf');
         Route::get('/admin/logs-export/excel', [\App\Http\Controllers\Admin\ActivityLogController::class, 'exportExcel'])->name('admin.logs.export.excel');
         Route::get('/admin/logs', [\App\Http\Controllers\Admin\ActivityLogController::class, 'index'])->name('admin.logs.index');
+
+        // Master Aturan Tata Tertib & Approval Kedisiplinan (Eksklusif Admin / Kepala Sekolah)
+        Route::resource('admin/discipline-rules', \App\Http\Controllers\Admin\DisciplineRuleController::class)->names('admin.discipline-rules');
+        Route::post('admin/discipline-rules/{discipline_rule}/toggle', [\App\Http\Controllers\Admin\DisciplineRuleController::class, 'toggle'])->name('admin.discipline-rules.toggle');
+        Route::post('/violations/{violation}/approve', [\App\Http\Controllers\DisciplineViolationController::class, 'approve'])->name('violations.approve');
+        Route::post('/violations/{violation}/reject', [\App\Http\Controllers\DisciplineViolationController::class, 'reject'])->name('violations.reject');
     });
 
     // Modul Operasional & Kesiswaan (Operator & Supervisi Kepala Sekolah/Admin)
@@ -116,6 +122,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/ai-analytics/chat', [\App\Http\Controllers\AiAnalyticsController::class, 'chat'])->name('ai.analytics.chat');
         Route::post('/ai-analytics/test-connection', [\App\Http\Controllers\AiAnalyticsController::class, 'testConnection'])->name('ai.analytics.test');
         Route::post('/ai-analytics/save-settings', [\App\Http\Controllers\AiAnalyticsController::class, 'saveSettings'])->name('ai.analytics.settings');
+
+        // Modul Pencatatan Pelanggaran Kedisiplinan Siswa (Admin, Operator, Guru)
+        Route::get('/violations', [\App\Http\Controllers\DisciplineViolationController::class, 'index'])->name('violations.index');
+        Route::get('/violations/create', [\App\Http\Controllers\DisciplineViolationController::class, 'create'])->name('violations.create');
+        Route::post('/violations', [\App\Http\Controllers\DisciplineViolationController::class, 'store'])->name('violations.store');
+        Route::delete('/violations/{violation}', [\App\Http\Controllers\DisciplineViolationController::class, 'destroy'])->name('violations.destroy');
+        Route::get('/violations/{violation}/sp-pdf', [\App\Http\Controllers\DisciplineViolationController::class, 'exportSpPdf'])->name('violations.sp_pdf');
     });
 
     // Dashboard Orang Tua Murid / Siswa & Profil Anak
@@ -124,5 +137,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/ortu/profil-anak', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'show'])->name('ortu.child.profile');
         Route::post('/ortu/profil-anak/update-photo', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'updatePhoto'])->name('ortu.child.update_photo');
         Route::delete('/ortu/profil-anak', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'destroy'])->name('ortu.child.destroy');
+        Route::get('/ortu/pelanggaran-anak', [\App\Http\Controllers\Ortu\ChildProfileController::class, 'violations'])->name('ortu.child.violations');
     });
 });

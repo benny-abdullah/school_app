@@ -108,6 +108,35 @@ class ChildProfileController extends Controller
     }
 
     /**
+     * Tampilkan Buku Saku Catatan Kedisiplinan & Pelanggaran Ananda (Zero IDOR: Khusus Anak Kandung)
+     */
+    public function violations()
+    {
+        $user = Auth::user();
+        $student = $this->getAuthenticatedStudent();
+
+        if (!$student) {
+            return redirect()->route('ortu.dashboard')
+                ->with('error', 'Data biodata anak tidak ditemukan dalam basis data.');
+        }
+
+        // Ambil catatan pelanggaran ananda yang telah diverifikasi & disetujui oleh Kepala Sekolah
+        $violations = \App\Models\DisciplineViolation::with(['rule', 'approver'])
+            ->where('student_id', $student->id)
+            ->where('approval_status', 'approved')
+            ->orderBy('incident_date', 'desc')
+            ->get();
+
+        $stats = [
+            'balance'   => $student->point_balance,
+            'total_pt'  => $violations->sum('points_deducted'),
+            'total_cas' => $violations->count(),
+        ];
+
+        return view('ortu.violations', compact('user', 'student', 'violations', 'stats'));
+    }
+
+    /**
      * Proteksi Keamanan: Orang Tua DILARANG KERAS Menghapus Data Anak
      */
     public function destroy()

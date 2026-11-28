@@ -214,7 +214,7 @@
         <div class="card-header flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
                 <h2 class="text-base font-bold text-slate-900">Distribusi Master Rombongan Belajar</h2>
-                <p class="text-xs text-slate-500">Seluruh kelas telah terdaftar di database MySQL <span class="font-mono text-rose-600 font-bold">db_starkids</span></p>
+                <p class="text-xs text-slate-500">Seluruh kelas telah terdaftar di database MySQL </p>
             </div>
             <span class="status-badge status-active">
                 <i class="bi bi-database-check"></i> {{ $totalClasses }} Rombel Terverifikasi
