@@ -56,7 +56,7 @@ class StudentController extends Controller
             'gender'       => $request->get('gender', 'all'),
         ];
 
-        $students = Student::with('classroom')->filter($filters)->orderBy('classroom_id')->orderBy('name')->get();
+        $students = Student::with(['classroom.homeroomTeacher'])->filter($filters)->orderBy('classroom_id')->orderBy('name')->get();
         $currentClassroom = ($filters['classroom_id'] !== 'all') ? Classroom::find($filters['classroom_id']) : null;
 
         ActivityLog::record('EXPORT_PDF', 'Master Siswa', 'Mengunduh laporan PDF data peserta didik (' . $students->count() . ' siswa)');
@@ -76,7 +76,7 @@ class StudentController extends Controller
             'gender'       => $request->get('gender', 'all'),
         ];
 
-        $students = Student::with('classroom')->filter($filters)->orderBy('classroom_id')->orderBy('name')->get();
+        $students = Student::with(['classroom.homeroomTeacher'])->filter($filters)->orderBy('classroom_id')->orderBy('name')->get();
         $currentClassroom = ($filters['classroom_id'] !== 'all') ? Classroom::find($filters['classroom_id']) : null;
 
         $headers = [

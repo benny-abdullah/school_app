@@ -168,6 +168,9 @@ class ExportService
      */
     public static function pdf(string $filename, string $view, array $data, string $orientation = 'portrait')
     {
+        @ini_set('memory_limit', '1024M');
+        @set_time_limit(300);
+
         // Inject data kepala sekolah otomatis ke view jika belum disertakan
         if (!isset($data['kepsek'])) {
             $data['kepsek'] = self::getKepalaSekolah();
