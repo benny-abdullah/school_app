@@ -71,13 +71,25 @@ class UserController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        $users = $this->getFilteredQuery($request)->get();
+        $users = $this->getFilteredQuery($request)
+            ->with(['homeroomClassroom', 'student.classroom'])
+            ->get();
+
+        $stats = [
+            'total'    => $users->count(),
+            'admin'    => $users->where('role', 'admin')->count(),
+            'operator' => $users->where('role', 'operator')->count(),
+            'guru'     => $users->where('role', 'guru/walikelas')->count(),
+            'ortu'     => $users->where('role', 'orangtua')->count(),
+            'active'   => $users->where('status', 'active')->count(),
+            'inactive' => $users->where('status', '!=', 'active')->count(),
+        ];
 
         return ExportService::pdf(
             'Direktori_Pengguna_STAR_KIDS_' . date('Ymd_His'),
             'exports.users_pdf',
-            compact('users'),
-            'portrait'
+            compact('users', 'stats'),
+            'landscape'
         );
     }
 

@@ -66,24 +66,39 @@
         table.data-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 8.5pt;
+            font-size: 8pt;
             margin-bottom: 14px;
+            table-layout: fixed;
+            word-wrap: break-word;
+        }
+        thead {
+            display: table-header-group;
+        }
+        tr {
+            page-break-inside: avoid;
         }
         table.data-table th {
             background-color: #e11d48;
             color: #ffffff;
             font-weight: bold;
-            padding: 6px 8px;
+            padding: 5px 6px;
             border: 1px solid #cbd5e1;
             text-align: left;
+            font-size: 7.5pt;
+            vertical-align: middle;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
         }
         table.data-table th.text-center {
             text-align: center;
         }
         table.data-table td {
-            padding: 5px 8px;
+            padding: 4px 6px;
             border: 1px solid #e2e8f0;
-            vertical-align: top;
+            vertical-align: middle;
+            font-size: 7.5pt;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
         }
         table.data-table td.text-center {
             text-align: center;
@@ -99,7 +114,7 @@
         }
         .ttd-table td {
             vertical-align: top;
-            font-size: 9pt;
+            font-size: 8.5pt;
         }
         .ttd-box {
             text-align: center;
@@ -115,18 +130,24 @@
             color: #0f172a;
         }
         .ttd-nip {
-            font-size: 8.5pt;
+            font-size: 8pt;
             color: #475569;
         }
         .badge {
             display: inline-block;
-            padding: 2px 6px;
-            font-size: 7.5pt;
+            padding: 2px 5px;
+            font-size: 6.5pt;
             font-weight: bold;
             border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
         }
-        .badge-active { background-color: #ecfdf5; color: #047857; }
-        .badge-inactive { background-color: #fef2f2; color: #b91c1c; }
+        .badge-active { background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .badge-inactive { background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .badge-admin { background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .badge-operator { background-color: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+        .badge-guru { background-color: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
+        .badge-ortu { background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
     </style>
 </head>
 <body>
@@ -144,7 +165,7 @@
     <!-- Header Dokumen -->
     <div class="doc-header">
         <div class="doc-title">@yield('doc_title')</div>
-        <div class="doc-subtitle">@yield('doc_subtitle')</div>
+        <div class="doc-subtitle">{!! $__env->yieldContent('doc_subtitle') !!}</div>
     </div>
 
     <!-- Isi Dokumen -->
