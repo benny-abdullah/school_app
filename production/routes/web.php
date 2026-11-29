@@ -44,6 +44,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
 
+    // Buku Panduan Pengoperasian & SOP Lengkap (Dapat Diakses Seluruh Role)
+    Route::get('/panduan', [\App\Http\Controllers\GuideController::class, 'index'])->name('guide.index');
+    Route::get('/panduan-export/pdf', [\App\Http\Controllers\GuideController::class, 'exportPdf'])->name('guide.export.pdf');
+    Route::get('/sop', fn() => redirect()->route('guide.index'));
+
     // AI Copilot & Asisten Pedagogis Kesiswaan
     Route::post('/ai/copilot/chat', [\App\Http\Controllers\AiAnalyticsController::class, 'chat'])->name('ai.copilot.chat');
 

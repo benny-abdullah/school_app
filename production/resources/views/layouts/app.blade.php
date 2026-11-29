@@ -66,6 +66,12 @@
                     <span>WIB (UTC+7) Live</span>
                 </div>
 
+                <!-- Tombol Pintasan SOP & Panduan -->
+                <a href="{{ route('guide.index') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-full text-xs font-bold border border-rose-200 transition" title="Buku Panduan & SOP Pengoperasian Sistem">
+                    <i class="bi bi-book-half text-rose-600"></i>
+                    <span>Panduan & SOP</span>
+                </a>
+
                 <!-- User Profile Dropdown Pill -->
                 <div class="flex items-center gap-2 pl-2">
                     <a href="{{ route('profile.show') }}" title="Lihat Profil Saya" class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-slate-100 transition group">
@@ -593,9 +599,14 @@
                 <!-- 5. AKUN PENGGUNA (SEMUA ROLE)                             -->
                 <!-- ========================================================= -->
                 <div class="sidebar-heading px-3 pt-3.5 pb-1 flex items-center justify-between text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                    <span>Pengaturan Akun</span>
+                    <span>Panduan & Akun</span>
                     <i class="bi bi-dash opacity-30 text-xs"></i>
                 </div>
+                <a href="{{ route('guide.index') }}" @click="if (window.innerWidth < 992) sidebarOpen = false" class="nav-link {{ request()->routeIs('guide.*') ? 'active' : '' }}" title="Buku Panduan & SOP Pengoperasian Sistem">
+                    <i class="bi bi-book-half text-base mr-3 text-rose-500"></i>
+                    <span class="sidebar-text">Buku Panduan (SOP)</span>
+                    <span class="ml-auto text-[10px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full font-bold">SOP</span>
+                </a>
                 <a href="{{ route('profile.show') }}" @click="if (window.innerWidth < 992) sidebarOpen = false" class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" title="Lihat & Perbarui Profil Saya">
                     <i class="bi bi-person-circle text-base mr-3 text-slate-400"></i>
                     <span class="sidebar-text">Lihat Profil Saya</span>

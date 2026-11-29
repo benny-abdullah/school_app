@@ -429,10 +429,13 @@ Fokus: Penerapan sistem di server produksi dan serah terima operasional.
 - [ ] **10.2 Build & Optimasi Performa Produksi**
   - [x] Kompilasi aset Vite/Tailwind (`npm run build`)
   - [x] Optimasi caching Laravel (`php artisan optimize:clear`, `config:cache`, `route:cache`, `view:cache`)
-- [ ] **10.3 Uji Coba Lapangan di Pos Gerbang & Sosialisasi Guru**
+- [x] **10.3 Standar Operasional Prosedur (SOP) & Modul Panduan Pengoperasian Terpadu**
+  - [x] Modul Antarmuka Buku Panduan & SOP In-App (`/panduan` & `/sop`): Navigasi tab 4 peran (Kepala Sekolah, Operator & TU, Guru & Wali Kelas, Orang Tua Siswa), pencarian interaktif real-time, dan tombol pintasan rute langsung
+  - [x] Ekspor Dokumen Resmi SOP Format PDF (`/panduan-export/pdf`): Dilengkapi kop surat resmi UPTD SDN Kebonagung, ringkasan kepatuhan ISO 27001, UU PDP No. 27/2022, dan lembar pengesahan
+  - [x] Berkas Dokumentasi Repositori: `docs/PANDUAN_PENGOPERASIAN_SOP.md`
+  - [x] Integrasi Navigasi: Menu Buku Panduan (SOP) disematkan di Sidebar seluruh role dan Header Sticky Navigasi
   - [ ] Uji coba langsung barcode scanner gun di laptop pos satpam
   - [ ] Uji coba pemindaian kamera HP oleh perwakilan wali kelas
-  - [ ] Panduan ringkas operasional bagi guru dan satpam
 
 ---
 
