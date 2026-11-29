@@ -84,7 +84,7 @@
 
             <!-- Section 2: Pelatih & Instruktur -->
             @php
-                $teachersJson = $teachers->map(function($t) {
+                $teachersArray = $teachers->map(function($t) {
                     $pos = $t->position ?: ($t->role === 'admin' ? 'Kepala Sekolah' : ($t->role === 'guru/walikelas' ? 'Guru' : 'Tenaga Kependidikan'));
                     $kat = $t->additional_info['kategori_pegawai'] ?? ($t->role === 'admin' ? 'Pimpinan' : ($t->role === 'guru/walikelas' ? 'Tenaga Pendidik' : 'Kependidikan'));
                     return [
@@ -94,16 +94,19 @@
                         'position' => $pos,
                         'kategori' => $kat,
                     ];
-                })->values()->toJson();
+                })->values()->toArray();
             @endphp
+            <script>
+                window.STAR_KIDS_TEACHERS = @json($teachersArray);
+            </script>
             <div x-data="{
                 coachSource: '{{ old('coach_source', 'internal') }}',
                 selectedTeacherId: '{{ old('selected_teacher_id', '') }}',
-                instructorName: '{{ old('instructor_name', $extracurricular->instructor_name) }}',
-                instructorPhone: '{{ old('instructor_phone', $extracurricular->instructor_phone) }}',
+                instructorName: '{{ addslashes(old('instructor_name', $extracurricular->instructor_name)) }}',
+                instructorPhone: '{{ addslashes(old('instructor_phone', $extracurricular->instructor_phone)) }}',
                 isInternal: false,
                 internalRole: '',
-                teachers: {!! $teachersJson !!},
+                teachers: window.STAR_KIDS_TEACHERS || [],
                 init() {
                     if (this.selectedTeacherId && this.selectedTeacherId !== 'external') {
                         this.onSelectTeacher(this.selectedTeacherId);
