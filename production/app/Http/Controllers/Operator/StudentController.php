@@ -183,6 +183,22 @@ class StudentController extends Controller
     }
 
     /**
+     * Tampilkan detail biodata lengkap & riwayat kesiswaan peserta didik
+     */
+    public function show(Student $student)
+    {
+        $student->load([
+            'classroom.homeroomTeacher',
+            'attendances' => fn($q) => $q->orderBy('date', 'desc')->take(10),
+            'violations.rule',
+            'merits',
+            'permissions',
+        ]);
+
+        return view('operator.students.show', compact('student'));
+    }
+
+    /**
      * Tampilkan form edit siswa & mutasi rombel
      */
     public function edit(Student $student)

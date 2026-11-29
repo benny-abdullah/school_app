@@ -85,18 +85,28 @@ class DisciplineRuleController extends Controller
     }
 
     /**
+     * Tampilkan Detail Aturan (Redirect ke Edit)
+     */
+    public function show(DisciplineRule $discipline_rule)
+    {
+        return redirect()->route('admin.discipline-rules.edit', $discipline_rule);
+    }
+
+    /**
      * Tampilkan Form Edit Aturan
      */
-    public function edit(DisciplineRule $rule)
+    public function edit(DisciplineRule $discipline_rule)
     {
+        $rule = $discipline_rule;
         return view('admin.discipline_rules.edit', compact('rule'));
     }
 
     /**
      * Perbarui Aturan di Basis Data
      */
-    public function update(Request $request, DisciplineRule $rule)
+    public function update(Request $request, DisciplineRule $discipline_rule)
     {
+        $rule = $discipline_rule;
         $validated = $request->validate([
             'code'               => ['required', 'string', 'max:20', Rule::unique('discipline_rules')->ignore($rule->id)],
             'category'           => 'required|in:ringan,sedang,berat',
@@ -125,8 +135,9 @@ class DisciplineRuleController extends Controller
     /**
      * Toggle Status Aktif Aturan
      */
-    public function toggle(DisciplineRule $rule)
+    public function toggle(DisciplineRule $discipline_rule)
     {
+        $rule = $discipline_rule;
         $rule->is_active = !$rule->is_active;
         $rule->save();
 
@@ -144,8 +155,9 @@ class DisciplineRuleController extends Controller
     /**
      * Hapus Aturan dengan Proteksi Anti-Orphan
      */
-    public function destroy(DisciplineRule $rule)
+    public function destroy(DisciplineRule $discipline_rule)
     {
+        $rule = $discipline_rule;
         // Proteksi: Jika aturan pernah digunakan dalam rekaman pelanggaran siswa, larang hapus fisik
         if ($rule->violations()->count() > 0) {
             return back()->with('error', "Aturan {$rule->code} tidak dapat dihapus karena telah terikat dengan {$rule->violations()->count()} riwayat pelanggaran siswa. Silakan gunakan opsi Nonaktifkan.");

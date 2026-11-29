@@ -246,6 +246,22 @@ class GtkController extends Controller
     }
 
     /**
+     * Tampilkan Profil Lengkap GTK (Pendidik / Tenaga Kependidikan)
+     */
+    public function show(User $gtk)
+    {
+        abort_if(!in_array($gtk->role, ['guru/walikelas', 'operator', 'admin']), 404);
+        $gtk->load(['homeroomClassroom']);
+        $performances = \App\Models\GtkPerformance::where('user_id', $gtk->id)
+            ->with('category')
+            ->orderBy('activity_date', 'desc')
+            ->take(10)
+            ->get();
+
+        return view('operator.gtk.show', compact('gtk', 'performances'));
+    }
+
+    /**
      * Form edit GTK
      */
     public function edit(User $gtk)

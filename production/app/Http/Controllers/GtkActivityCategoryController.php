@@ -46,6 +46,30 @@ class GtkActivityCategoryController extends Controller
     }
 
     /**
+     * Form Tambah Kategori (Redirect ke Modal Index)
+     */
+    public function create()
+    {
+        return redirect()->route('performance-categories.index', ['action' => 'create']);
+    }
+
+    /**
+     * Tampilkan Detail Kategori (Redirect ke Index)
+     */
+    public function show(GtkActivityCategory $category)
+    {
+        return redirect()->route('performance-categories.index', ['highlight' => $category->id]);
+    }
+
+    /**
+     * Form Edit Kategori (Redirect ke Modal Index)
+     */
+    public function edit(GtkActivityCategory $category)
+    {
+        return redirect()->route('performance-categories.index', ['edit' => $category->id]);
+    }
+
+    /**
      * Simpan Kategori Baru
      */
     public function store(Request $request)

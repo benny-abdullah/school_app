@@ -143,6 +143,14 @@ class UserController extends Controller
     }
 
     /**
+     * Tampilkan detail user (Redirect ke Form Edit)
+     */
+    public function show(User $user)
+    {
+        return redirect()->route('admin.users.edit', $user);
+    }
+
+    /**
      * Form tambah akun user baru
      */
     public function create()
