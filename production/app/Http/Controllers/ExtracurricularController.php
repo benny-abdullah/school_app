@@ -237,7 +237,7 @@ class ExtracurricularController extends Controller
 
         $stats = [
             'total'            => ExtracurricularEnrollment::count(),
-            'pending_homeroom' => ExtracurricularEnrollment::where('homeroom_status', 'pending')->count(),
+            'pending_homeroom' => ExtracurricularEnrollment::where('final_status', 'submitted')->count(),
             'pending_admin'    => ExtracurricularEnrollment::where('homeroom_status', 'approved')->where('admin_status', 'pending')->count(),
             'approved'         => ExtracurricularEnrollment::where('final_status', 'approved')->count(),
             'rejected'         => ExtracurricularEnrollment::where('final_status', 'rejected')->count(),
@@ -278,6 +278,23 @@ class ExtracurricularController extends Controller
             'admin_notes'       => $request->input('notes', 'Disahkan resmi oleh Kepala Sekolah'),
             'final_status'      => 'approved',
         ]);
+
+        // Otomatis sinkronisasi siswa ke seluruh sesi latihan yang sudah dibuka untuk ekskul ini
+        $sessions = $ekskul->sessions()->get();
+        foreach ($sessions as $ses) {
+            ExtracurricularAttendance::firstOrCreate(
+                [
+                    'session_id' => $ses->id,
+                    'student_id' => $enrollment->student_id,
+                ],
+                [
+                    'enrollment_id' => $enrollment->id,
+                    'status'        => 'Hadir',
+                    'notes'         => null,
+                    'recorded_by'   => Auth::id(),
+                ]
+            );
+        }
 
         ActivityLog::record(
             'APPROVE_ENROLLMENT_ADMIN',
@@ -381,8 +398,27 @@ class ExtracurricularController extends Controller
             'homeroom_teacher_id'  => $user->id,
             'homeroom_approved_at' => now(),
             'homeroom_notes'       => $request->input('notes', 'Disetujui dan disahkan oleh Wali Kelas'),
+            'admin_status'         => 'approved',
+            'admin_approved_at'    => now(),
             'final_status'         => 'approved',
         ]);
+
+        // Otomatis sinkronisasi siswa ke seluruh sesi latihan yang sudah dibuka untuk ekskul ini
+        $sessions = $ekskul->sessions()->get();
+        foreach ($sessions as $ses) {
+            ExtracurricularAttendance::firstOrCreate(
+                [
+                    'session_id' => $ses->id,
+                    'student_id' => $enrollment->student_id,
+                ],
+                [
+                    'enrollment_id' => $enrollment->id,
+                    'status'        => 'Hadir',
+                    'notes'         => null,
+                    'recorded_by'   => $user->id,
+                ]
+            );
+        }
 
         ActivityLog::record(
             'APPROVE_ENROLLMENT_GURU',
@@ -621,6 +657,23 @@ class ExtracurricularController extends Controller
 
     public function attendanceSheet(ExtracurricularSession $session)
     {
+        // Auto-sync: Pastikan seluruh siswa yang telah disetujui (approved) otomatis terdaftar pada lembar presensi sesi ini
+        $approvedEnrollments = $session->extracurricular->approvedEnrollments()->get();
+        $existingStudentIds = $session->attendances()->pluck('student_id')->toArray();
+
+        foreach ($approvedEnrollments as $enr) {
+            if (!in_array($enr->student_id, $existingStudentIds)) {
+                ExtracurricularAttendance::create([
+                    'session_id'    => $session->id,
+                    'enrollment_id' => $enr->id,
+                    'student_id'    => $enr->student_id,
+                    'status'        => 'Hadir',
+                    'notes'         => null,
+                    'recorded_by'   => Auth::id() ?? $session->created_by,
+                ]);
+            }
+        }
+
         $session->load([
             'extracurricular',
             'attendances.student.classroom'
@@ -825,6 +878,23 @@ class ExtracurricularController extends Controller
 
     public function exportAttendancePdf(ExtracurricularSession $session)
     {
+        // Auto-sync presensi sebelum cetak Berita Acara Presensi Resmi
+        $approvedEnrollments = $session->extracurricular->approvedEnrollments()->get();
+        $existingStudentIds = $session->attendances()->pluck('student_id')->toArray();
+
+        foreach ($approvedEnrollments as $enr) {
+            if (!in_array($enr->student_id, $existingStudentIds)) {
+                ExtracurricularAttendance::create([
+                    'session_id'    => $session->id,
+                    'enrollment_id' => $enr->id,
+                    'student_id'    => $enr->student_id,
+                    'status'        => 'Hadir',
+                    'notes'         => null,
+                    'recorded_by'   => Auth::id() ?? $session->created_by,
+                ]);
+            }
+        }
+
         $session->load(['extracurricular', 'attendances.student.classroom', 'creator']);
         $attendances = $session->attendances()->with('student.classroom')->get();
 

@@ -176,9 +176,21 @@
                     <a href="{{ route('extracurriculars.index') }}" @click="if (window.innerWidth < 992) sidebarOpen = false" class="nav-link {{ request()->routeIs('extracurriculars.*') ? 'active' : '' }}" title="Master & Monitoring Ekstrakurikuler">
                         <i class="bi bi-stars text-base mr-3 text-rose-500"></i>
                         <span class="sidebar-text">Ekstrakurikuler</span>
-                        @php $sidebarPendingEkskul = \App\Models\ExtracurricularEnrollment::where('homeroom_status', 'approved')->where('admin_status', 'pending')->count(); @endphp
+                        @php
+                            $sidebarPendingEkskul = 0;
+                            if (Auth::user()?->role === 'guru') {
+                                $myClassroom = Auth::user()->homeroomClassroom ?? \App\Models\Classroom::where('code', Auth::user()->additional_info['classroom'] ?? '5A')->first();
+                                if ($myClassroom) {
+                                    $sidebarPendingEkskul = \App\Models\ExtracurricularEnrollment::whereHas('student', fn($q) => $q->where('classroom_id', $myClassroom->id))
+                                        ->where('final_status', 'submitted')
+                                        ->count();
+                                }
+                            } elseif (in_array(Auth::user()?->role, ['admin', 'operator', 'kepala_sekolah'])) {
+                                $sidebarPendingEkskul = \App\Models\ExtracurricularEnrollment::where('final_status', 'submitted')->count();
+                            }
+                        @endphp
                         @if($sidebarPendingEkskul > 0)
-                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingEkskul }} Sah</span>
+                            <span class="ml-auto text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingEkskul }} Usul</span>
                         @else
                             <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Ekskul</span>
                         @endif

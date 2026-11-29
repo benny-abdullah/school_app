@@ -42,19 +42,19 @@
         <div class="card p-4">
             <span class="text-[11px] font-bold text-slate-500 uppercase">Menunggu Wali Kelas</span>
             <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-amber-500">{{ $stats['pending_homeroom'] }}</div>
-            <p class="text-[11px] text-amber-600 font-semibold mt-0.5">Verifikasi Tahap 1</p>
-        </div>
-
-        <div class="card p-4">
-            <span class="text-[11px] font-bold text-slate-500 uppercase">Menunggu Kepala Sekolah</span>
-            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-blue-600">{{ $stats['pending_admin'] }}</div>
-            <p class="text-[11px] text-blue-600 font-semibold mt-0.5">Pengesahan Tahap 2</p>
+            <p class="text-[11px] text-amber-600 font-semibold mt-0.5">Menunggu Verifikasi</p>
         </div>
 
         <div class="card p-4">
             <span class="text-[11px] font-bold text-slate-500 uppercase">Disahkan Resmi</span>
             <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-emerald-600">{{ $stats['approved'] }}</div>
-            <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Kuota Resmi Terkunci</p>
+            <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Peserta Aktif Ekskul</p>
+        </div>
+
+        <div class="card p-4">
+            <span class="text-[11px] font-bold text-slate-500 uppercase">Ditolak</span>
+            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-rose-600">{{ $stats['rejected'] }}</div>
+            <p class="text-[11px] text-rose-600 font-semibold mt-0.5">Tidak Direkomendasikan</p>
         </div>
     </div>
 
