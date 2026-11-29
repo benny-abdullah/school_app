@@ -680,14 +680,9 @@ function scannerApp() {
                 verbose: false
             });
 
-            // Konfigurasi Turbo High-Speed: FPS 25, Area Pindai Lebar 85% x 80%
+            // Konfigurasi Turbo High-Speed: Full-Frame Scanning, FPS 25
             const config = {
                 fps: 25,
-                qrbox: (viewfinderWidth, viewfinderHeight) => {
-                    const w = Math.floor(viewfinderWidth * 0.85);
-                    const h = Math.floor(viewfinderHeight * 0.80);
-                    return { width: Math.max(w, 240), height: Math.max(h, 200) };
-                },
                 aspectRatio: 16 / 9,
                 disableFlip: false
             };

@@ -12,9 +12,9 @@ class AttendanceRuleEngineService
 {
     /**
      * Resolusi mode operasional berdasarkan waktu saat ini atau override manual
-     * - Mode 1 (masuk): 06:00 - 08:00 WIB
-     * - Mode 2 (gatepass): 08:01 - 13:00 WIB
-     * - Mode 3 (pulang): 13:01 - 18:00 WIB
+     * - Mode 1 (masuk): Pagi hingga siang (05:00 - 12:59 WIB) mencatat Hadir / Terlambat secara realtime
+     * - Mode 2 (gatepass): Hanya aktif jika dipilih secara eksplisit oleh petugas melalui tombol/tab Gate Pass
+     * - Mode 3 (pulang): Jam kepulangan siswa (13:00 - 18:00 WIB)
      */
     public static function resolveCurrentMode(?string $overrideMode = null): string
     {
@@ -25,13 +25,12 @@ class AttendanceRuleEngineService
         $now = Carbon::now('Asia/Jakarta');
         $hour = (int)$now->format('H');
 
-        if ($hour >= 6 && $hour < 8) {
+        // Pagi hingga siang default adalah mode 'masuk' (mencatat kehadiran masuk / terlambat)
+        if ($hour < 13) {
             return 'masuk';
-        } elseif ($hour >= 8 && $hour < 13) {
-            return 'gatepass';
-        } else {
-            return 'pulang';
         }
+
+        return 'pulang';
     }
 
     /**
@@ -203,7 +202,7 @@ class AttendanceRuleEngineService
             $attendance->gate_pass_reason = $gatePassReason ?: 'Izin keluar darurat / dijemput orang tua';
 
             if (empty($attendance->checkin_time)) {
-                $attendance->checkin_time = '07:00:00 WIB (Otomatis)';
+                $attendance->checkin_time = $currentTime;
                 $attendance->status = 'Izin';
             }
 
@@ -238,7 +237,7 @@ class AttendanceRuleEngineService
 
             // Jika siswa belum tap pagi, tetap dicatat hadir pulang agar tidak alpa sepihak
             if (empty($attendance->checkin_time)) {
-                $attendance->checkin_time = '07:00:00 WIB';
+                $attendance->checkin_time = $currentTime;
                 $attendance->status = 'Hadir';
                 $attendance->notes = 'Tap Pulang (Hadir KBM)';
             }

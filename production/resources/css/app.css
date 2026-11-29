@@ -501,12 +501,15 @@ body {
   left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
+  z-index: 5 !important;
 }
 
-#cameraReader div {
-  width: 100% !important;
-  height: 100% !important;
-  position: relative !important;
+/* Hilangkan overlay bayangan & shader putih html5-qrcode agar video feed tampak jernih */
+#cameraReader #qr-shaded-region,
+#qr-shaded-region,
+#cameraReader div[id*="shaded-region"] {
+  display: none !important;
+  visibility: hidden !important;
 }
 
 #cameraReader canvas {
