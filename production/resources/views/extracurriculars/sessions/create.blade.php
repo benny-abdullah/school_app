@@ -54,10 +54,52 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Instruktur / Pembina Hadir <span class="text-rose-500">*</span></label>
-                <input type="text" name="instructor_present" value="{{ old('instructor_present', $extracurricular->instructor_name) }}" class="form-input text-xs w-full @error('instructor_present') border-rose-500 @enderror" required>
-                <span class="text-[10px] text-slate-400">Dapat disesuaikan jika terdapat instruktur pengganti</span>
+            <div x-data="{
+                instructorPresent: '{{ old('instructor_present', $extracurricular->instructor_name) }}',
+                onSelectCoach(val) {
+                    if (val === 'external') {
+                        this.instructorPresent = '';
+                        $nextTick(() => { $refs.coachInput.focus(); });
+                    } else if (val) {
+                        this.instructorPresent = val;
+                    }
+                }
+            }" class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                    <label class="block text-xs font-bold text-slate-700 uppercase">
+                        Nama Instruktur / Pembina Hadir Sesi Ini <span class="text-rose-500">*</span>
+                    </label>
+                    <span class="text-[11px] text-slate-500">
+                        Pembina Utama: <strong class="text-indigo-700">{{ $extracurricular->instructor_name }}</strong>
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <select @change="onSelectCoach($event.target.value)" class="form-select text-xs w-full bg-slate-50 border border-slate-300 rounded-lg text-slate-700 font-medium">
+                            <option value="">-- Pilih Pembina Hadir (Guru / Pengganti) --</option>
+                            <option value="{{ $extracurricular->instructor_name }}" selected>★ Pembina Utama: {{ $extracurricular->instructor_name }}</option>
+                            @if(isset($teachers) && $teachers->count() > 0)
+                                <optgroup label="Guru & Pegawai Sekolah (GTK Internal)">
+                                    @foreach($teachers as $teacher)
+                                        @php
+                                            $tRole = $teacher->position ?: ($teacher->role === 'admin' ? 'Kepala Sekolah' : ($teacher->role === 'guru/walikelas' ? 'Guru' : 'Tenaga Kependidikan'));
+                                        @endphp
+                                        <option value="{{ $teacher->name }}">{{ $teacher->name }} ({{ $tRole }})</option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
+                            <option value="external">&rarr; Pembina Pengganti Eksternal / Luar Sekolah (Ketik Manual)...</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <input type="text" x-ref="coachInput" name="instructor_present" x-model="instructorPresent"
+                            placeholder="Nama instruktur / pembina yang hadir"
+                            class="form-input text-xs w-full @error('instructor_present') border-rose-500 @enderror" required>
+                    </div>
+                </div>
+                <span class="text-[10px] text-slate-400 block">Dapat memilih langsung dari daftar guru/pegawai sekolah atau mengetik nama pembina pengganti dari luar sekolah.</span>
                 @error('instructor_present') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
             </div>
 

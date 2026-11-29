@@ -83,21 +83,160 @@
             </div>
 
             <!-- Section 2: Pelatih & Instruktur -->
-            <div>
-                <h3 class="text-xs font-black uppercase text-slate-400 tracking-wider mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                    <i class="bi bi-person-badge-fill text-indigo-600"></i> Instruktur & Pembina Kegiatan
-                </h3>
+            @php
+                $teachersJson = $teachers->map(function($t) {
+                    $pos = $t->position ?: ($t->role === 'admin' ? 'Kepala Sekolah' : ($t->role === 'guru/walikelas' ? 'Guru' : 'Tenaga Kependidikan'));
+                    $kat = $t->additional_info['kategori_pegawai'] ?? ($t->role === 'admin' ? 'Pimpinan' : ($t->role === 'guru/walikelas' ? 'Tenaga Pendidik' : 'Kependidikan'));
+                    return [
+                        'id'       => (string)$t->id,
+                        'name'     => $t->name,
+                        'phone'    => $t->phone ?? '',
+                        'position' => $pos,
+                        'kategori' => $kat,
+                    ];
+                })->values()->toJson();
+            @endphp
+            <div x-data="{
+                coachSource: '{{ old('coach_source', 'internal') }}',
+                selectedTeacherId: '{{ old('selected_teacher_id', '') }}',
+                instructorName: '{{ old('instructor_name', '') }}',
+                instructorPhone: '{{ old('instructor_phone', '') }}',
+                isInternal: false,
+                internalRole: '',
+                teachers: {!! $teachersJson !!},
+                init() {
+                    if (this.selectedTeacherId && this.selectedTeacherId !== 'external') {
+                        this.onSelectTeacher(this.selectedTeacherId);
+                    } else if (this.instructorName) {
+                        let match = this.teachers.find(t => t.name.toLowerCase() === this.instructorName.trim().toLowerCase());
+                        if (match) {
+                            this.selectedTeacherId = match.id;
+                            this.isInternal = true;
+                            this.internalRole = match.position + ' (' + match.kategori + ')';
+                        }
+                    }
+                },
+                onSelectTeacher(id) {
+                    if (id === 'external') {
+                        this.coachSource = 'external';
+                        this.isInternal = false;
+                        this.internalRole = '';
+                        this.selectedTeacherId = 'external';
+                        return;
+                    }
+                    if (!id) {
+                        this.isInternal = false;
+                        this.internalRole = '';
+                        return;
+                    }
+                    let t = this.teachers.find(item => item.id === String(id));
+                    if (t) {
+                        this.coachSource = 'internal';
+                        this.instructorName = t.name;
+                        this.instructorPhone = t.phone || '';
+                        this.isInternal = true;
+                        this.internalRole = t.position + ' (' + t.kategori + ')';
+                    }
+                },
+                setSource(src) {
+                    this.coachSource = src;
+                    if (src === 'external') {
+                        this.selectedTeacherId = 'external';
+                        this.isInternal = false;
+                        this.internalRole = '';
+                    } else {
+                        if (this.selectedTeacherId === 'external') {
+                            this.selectedTeacherId = '';
+                        }
+                    }
+                }
+            }" class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                    <h3 class="text-xs font-black uppercase text-slate-500 tracking-wider flex items-center gap-2">
+                        <i class="bi bi-person-badge-fill text-indigo-600"></i> Instruktur & Pembina Kegiatan
+                    </h3>
+                    <!-- Toggle Pilihan Asal Pembina -->
+                    <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs">
+                        <input type="hidden" name="coach_source" :value="coachSource">
+                        <input type="hidden" name="selected_teacher_id" :value="selectedTeacherId">
+                        <button type="button" @click="setSource('internal')"
+                            :class="coachSource === 'internal' ? 'bg-white text-indigo-700 shadow-xs font-bold' : 'text-slate-600 font-medium hover:text-slate-900'"
+                            class="px-3 py-1 rounded-lg transition text-[11px] flex items-center gap-1.5 cursor-pointer">
+                            <i class="bi bi-building"></i> Guru / Pegawai Sekolah (GTK)
+                        </button>
+                        <button type="button" @click="setSource('external')"
+                            :class="coachSource === 'external' ? 'bg-white text-amber-700 shadow-xs font-bold' : 'text-slate-600 font-medium hover:text-slate-900'"
+                            class="px-3 py-1 rounded-lg transition text-[11px] flex items-center gap-1.5 cursor-pointer">
+                            <i class="bi bi-person-lines-fill"></i> Pembina Luar Sekolah
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dropdown Guru / Pegawai Sekolah -->
+                <div x-show="coachSource === 'internal'" class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3.5 space-y-2">
+                    <label class="block text-xs font-bold text-indigo-950 uppercase flex items-center justify-between">
+                        <span class="flex items-center gap-1.5">
+                            <i class="bi bi-person-check-fill text-indigo-600"></i> Pilih Guru / Pegawai Sekolah (Database GTK)
+                        </span>
+                        <span class="text-[10px] text-indigo-600 normal-case font-semibold">Nama & Kontak otomatis terisi</span>
+                    </label>
+                    <select x-model="selectedTeacherId" @change="onSelectTeacher($event.target.value)"
+                        class="form-select text-xs w-full bg-white border border-indigo-200 rounded-lg text-slate-800 font-medium focus:border-indigo-600 focus:ring-indigo-500">
+                        <option value="">-- Pilih Guru / Pegawai UPTD SDN Kebonagung ({{ $teachers->count() }} GTK Terdaftar) --</option>
+                        @foreach($teachers as $teacher)
+                            @php
+                                $roleLabel = $teacher->position ?: ($teacher->role === 'admin' ? 'Kepala Sekolah' : ($teacher->role === 'guru/walikelas' ? 'Guru' : 'Tenaga Kependidikan'));
+                                $phoneLabel = $teacher->phone ? ' &bull; ' . $teacher->phone : '';
+                            @endphp
+                            <option value="{{ $teacher->id }}">{{ $teacher->name }} — [{{ $roleLabel }}]{{ $phoneLabel }}</option>
+                        @endforeach
+                        <option value="external">&rarr; Pembina dari Luar Sekolah (Eksternal / Pelatih Luar)...</option>
+                    </select>
+
+                    <div x-show="isInternal" class="flex items-center gap-2 pt-1 text-[11px] text-emerald-700 font-semibold">
+                        <i class="bi bi-check-circle-fill text-emerald-600"></i>
+                        <span>Terverifikasi GTK Internal: <span x-text="internalRole" class="font-bold"></span></span>
+                    </div>
+                </div>
+
+                <!-- Banner Pembina Luar Sekolah -->
+                <div x-show="coachSource === 'external'" class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 flex items-start gap-3">
+                    <i class="bi bi-info-circle-fill text-amber-600 text-base mt-0.5"></i>
+                    <div>
+                        <strong class="text-xs font-extrabold text-amber-900">Pembina / Pelatih dari Luar Sekolah:</strong>
+                        <p class="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
+                            Masukkan nama lengkap pembina / pelatih eksternal (contoh: Pelatih Beladiri/Karate, Instruktur Sanggar Tari, Pembina Drumband) serta nomor kontak WhatsApp untuk koordinasi presensi lapangan.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Input Nama & Kontak Pembina (Bisa diedit atau otomatis) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Pelatih / Pembina <span class="text-rose-500">*</span></label>
-                        <input type="text" name="instructor_name" value="{{ old('instructor_name') }}" placeholder="Contoh: Kak Wahyu S., S.Pd." class="form-input text-xs w-full @error('instructor_name') border-rose-500 @enderror" required>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                            Nama Pelatih / Pembina <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="text" name="instructor_name" x-model="instructorName"
+                                placeholder="Contoh: Kak Wahyu S., S.Pd. atau Sensei Bambang (Pelatih Luar)"
+                                class="form-input text-xs w-full pl-9 @error('instructor_name') border-rose-500 @enderror" required>
+                            <i class="bi bi-person-fill absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        </div>
+                        <span class="text-[10px] text-slate-400" x-show="coachSource === 'internal'">Boleh disesuaikan jika ingin menambahkan gelar kehormatan kepramukaan atau sapaan pembina</span>
                         @error('instructor_name') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">No. WhatsApp / Kontak Pelatih</label>
-                        <input type="text" name="instructor_phone" value="{{ old('instructor_phone') }}" placeholder="Contoh: 081234567890" class="form-input text-xs w-full">
-                        <span class="text-[10px] text-slate-400">Untuk koordinasi orang tua dan absensi</span>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                            No. WhatsApp / Kontak Pelatih
+                        </label>
+                        <div class="relative">
+                            <input type="text" name="instructor_phone" x-model="instructorPhone"
+                                placeholder="Contoh: 081234567890" class="form-input text-xs w-full pl-9">
+                            <i class="bi bi-whatsapp absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        </div>
+                        <span class="text-[10px] text-slate-400">Untuk koordinasi lembar absensi lapangan dan informasi orang tua</span>
+                        @error('instructor_phone') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
             </div>

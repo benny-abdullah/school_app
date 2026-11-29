@@ -9,6 +9,7 @@ use App\Models\ExtracurricularAttendance;
 use App\Models\ExtracurricularEnrollment;
 use App\Models\ExtracurricularSession;
 use App\Models\Student;
+use App\Models\User;
 use App\Services\ExportService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -55,7 +56,11 @@ class ExtracurricularController extends Controller
 
     public function create()
     {
-        return view('extracurriculars.create');
+        $teachers = User::whereIn('role', ['guru/walikelas', 'operator', 'admin'])
+            ->orderBy('name')
+            ->get(['id', 'name', 'phone', 'position', 'role', 'additional_info']);
+
+        return view('extracurriculars.create', compact('teachers'));
     }
 
     public function store(Request $request)
@@ -101,7 +106,11 @@ class ExtracurricularController extends Controller
 
     public function edit(Extracurricular $extracurricular)
     {
-        return view('extracurriculars.edit', compact('extracurricular'));
+        $teachers = User::whereIn('role', ['guru/walikelas', 'operator', 'admin'])
+            ->orderBy('name')
+            ->get(['id', 'name', 'phone', 'position', 'role', 'additional_info']);
+
+        return view('extracurriculars.edit', compact('extracurricular', 'teachers'));
     }
 
     public function update(Request $request, Extracurricular $extracurricular)
@@ -532,7 +541,11 @@ class ExtracurricularController extends Controller
 
     public function sessionsCreate(Extracurricular $extracurricular)
     {
-        return view('extracurriculars.sessions.create', compact('extracurricular'));
+        $teachers = User::whereIn('role', ['guru/walikelas', 'operator', 'admin'])
+            ->orderBy('name')
+            ->get(['id', 'name', 'phone', 'position', 'role', 'additional_info']);
+
+        return view('extracurriculars.sessions.create', compact('extracurricular', 'teachers'));
     }
 
     public function sessionsStore(Request $request, Extracurricular $extracurricular)
