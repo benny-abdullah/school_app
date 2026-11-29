@@ -55,7 +55,7 @@ Fokus: Membangun struktur database relasional berstandar enterprise dengan UUIDv
   - [x] Tabel Whistleblower & Pengaduan Kesiswaan: `school_complaints` (tiket aduan unik, relasi pelapor & penelaah, status, foto tindak lanjut - Tahap 6.6)
   - [x] Tabel Ekstrakurikuler Terpadu (4 Tabel): `extracurriculars`, `extracurricular_enrollments`, `extracurricular_sessions`, `extracurricular_attendances` (Tahap 6.8)
   - [x] Tabel E-Kinerja & Kategori GTK (2 Tabel): `gtk_activity_categories`, `gtk_performances` (Tahap 8.8)
-  - [ ] Tabel Manajemen Snapshot Backup 3-2-1 (`backups` - Tahap 8.3)
+  - [x] Tabel Manajemen Snapshot Backup 3-2-1 (`backups` - Tahap 8.3)
 - [x] **2.2 Definisi Model Eloquent & Relasi Data**
   - [x] Model `Student`, `User`, `Classroom`, `Attendance`, `StudentPermission`, `GatePass`, `DisciplineRule`, `DisciplineViolation`, `StudentMerit`, `ActivityLog`
   - [x] Local Query Scopes per Role (`scopeFilter`, `scopeActive`, `scopeFilter`)
@@ -343,9 +343,12 @@ Fokus: Tata kelola kepegawaian Dapodik dan kepatuhan standar keamanan data inter
   - [x] Pencatatan transaksi sistem otomatis (`ActivityLog::record()`): Aktor, Peran, Timestamp, IP Address, User Agent, Modul, Payload sebelum/sesudah
   - [x] Fitur pelindung integritas log (*append-only*, tidak dapat di-edit atau dihapus oleh siapapun)
   - [x] Fitur Ekspor Audit Trail ISO 27001 (Download PDF Berita Acara & Download Excel .xlsx untuk Admin)
-- [ ] **8.3 Manajemen Snapshot Backup 3-2-1 ISO/IEC 27001:2022 Klausul A.8.13 (Information Backup)**
-  - [ ] Jadwal backup otomatis database & berkas terenkripsi
-  - [ ] Simulasi uji restore pemulihan data bencana (*disaster recovery verification*)
+- [x] **8.3 Manajemen Snapshot Backup 3-2-1 ISO/IEC 27001:2022 Klausul A.8.13 (Information Backup)**
+  - [x] Skema tabel `backups` (`filename`, `disk`, `file_path`, `file_size`, `type`, `status`, `checksum`, `tables_count`, `records_count`, `created_by`, `notes`, `timestamps`)
+  - [x] Engine Backup Portabel Pure-PHP (`App\Services\BackupService`): Dump terstruktur 26 tabel basis data MySQL dengan chunking transaksi, kompresi GZIP Level 9, dan hashing integritas SHA-256
+  - [x] Command Console Otomatis (`php artisan app:backup-snapshot`): Siap dijadwalkan otomatis melalui Cron / Task Scheduler Windows & Linux
+  - [x] Antarmuka Dasbor Manajemen Backup Admin (`/admin/backups`): 4 KPI (Total Snapshots, Kapasitas Storage, Snapshot Terakhir, Kepatuhan 3-2-1), tabel riwayat terenkripsi, tombol Buat Snapshot Instan, Unduh Berkas .sql.gz, Hapus Snapshot
+  - [x] Fitur Disaster Recovery Restore Mandiri: Pemulihan satu klik dengan verifikasi integritas SHA-256, pembuatan otomatis snapshot pengaman pra-restore (*pre-restore safety backup*), dan konfirmasi pengetikan kata kunci wajib `PULIHKAN-SEKARANG` untuk mencegah ketidaksengajaan
 - [x] **8.4 Standar Keamanan Aplikasi & Jaringan ISO/IEC 27001:2022 Klausul A.8.20 & A.8.26 (Application Security Requirements)**
   - [x] Middleware HTTP Security Headers: `X-Frame-Options: SAMEORIGIN` (proteksi Clickjacking), `X-Content-Type-Options: nosniff` (proteksi MIME sniffing), `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self)` (izin WebRTC kamera presensi resmi)
   - [x] Proteksi OWASP Top 10: Sanitasi XSS Blade auto-escaping, proteksi CSRF Token pada setiap request POST/PUT/DELETE, dan pencegahan SQL Injection mutlak via Eloquent Parameterized PDO
@@ -357,7 +360,11 @@ Fokus: Tata kelola kepegawaian Dapodik dan kepatuhan standar keamanan data inter
 - [x] **8.6 Manajemen Informasi Privasi Siswa ISO/IEC 27701:2019 & Kepatuhan UU PDP No. 27/2022**
   - [x] Hak Kendali Orang Tua & Proteksi Anti-Hapus (*Strict Zero-IDOR & Forbidden Delete*): Orang tua berhak memperbarui pas foto anak kandung, namun dilarang keras menghapus/merusak data pokok Dapodik (403 Forbidden)
   - [x] Pembatasan Akses Berprinsip *Least Privilege & Need-to-Know*: Guru hanya mengakses rombel binaannya, orang tua hanya mengakses data anak kandungnya sendiri
-  - [ ] Penyamaran Data Pribadi (*Data Masking*): Penyensoran nomor kontak pribadi wali murid dan NIK pada antarmuka publik atau tampilan audit
+  - [x] Penyamaran Data Pribadi (*Data Masking* - ISO/IEC 27701 & UU PDP No. 27/2022):
+    - [x] Custom Eloquent Attribute Casts: `App\Casts\MaskedPhone`, `App\Casts\MaskedNik`, dan `App\Casts\MaskedAuditText`
+    - [x] Value Object `App\Casts\MaskedValue` (`Stringable` & `JsonSerializable`) yang otomatis menyamarkan tampilan publik (contoh: `0812****7890`, `198708********1004`) namun mempertahankan akses nilai mentah aman (`raw()`) untuk form sunting dan pengiriman WhatsApp resmi
+    - [x] Helper `App\Helpers\DataMasker`: Penyamaran nomor telepon, NIK/NIP, NISN, email, dan teks naratif audit log
+    - [x] Integrasi otomatis pada Model `User`, `Student`, dan `ActivityLog` serta antarmuka direktori pengguna, data kesiswaan, dan log audit sistem
 - [ ] **8.7 Standar Kualitas Kinerja & Keandalan Perangkat Lunak ISO/IEC 25010**
   - [ ] Performance Efficiency: Optimasi waktu respon pemindaian gerbang (*gate scan latency*) < 50 milidetik per siswa untuk kelancaran antrean 791 peserta didik
   - [ ] Reliability & Fault Tolerance: Mekanisme ketahanan sistem pemindai saat fluktuasi jaringan (*offline resilience*)

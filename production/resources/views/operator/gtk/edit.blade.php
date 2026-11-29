@@ -87,7 +87,7 @@
                     <label for="nip_nuptk" class="form-label text-xs font-bold text-slate-800">
                         NIP (Nomor Induk Pegawai - 18 Digit)
                     </label>
-                    <input type="text" name="nip_nuptk" id="nip_nuptk" value="{{ old('nip_nuptk', $gtk->nip_nuptk) }}" maxlength="20" class="form-input text-xs font-mono">
+                    <input type="text" name="nip_nuptk" id="nip_nuptk" value="{{ old('nip_nuptk', $gtk->nip_nuptk?->raw() ?? $gtk->nip_nuptk) }}" maxlength="20" class="form-input text-xs font-mono">
                     <p class="text-[11px] text-slate-500 mt-1">Digunakan sebagai pengenal utama saat login.</p>
                 </div>
 
@@ -153,7 +153,7 @@
                     <label for="phone" class="form-label text-xs font-bold text-slate-800">
                         Nomor Kontak WhatsApp / HP
                     </label>
-                    <input type="text" name="phone" id="phone" value="{{ old('phone', $gtk->phone) }}" class="form-input text-xs">
+                    <input type="text" name="phone" id="phone" value="{{ old('phone', $gtk->phone?->raw() ?? $gtk->phone) }}" class="form-input text-xs">
                 </div>
 
                 <div>

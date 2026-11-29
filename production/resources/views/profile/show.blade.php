@@ -154,7 +154,7 @@
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-600 font-bold text-xs">
                                 <i class="bi bi-whatsapp"></i>
                             </span>
-                            <input type="text" id="phone" name="phone" value="{{ old('phone', Auth::user()->phone) }}"
+                            <input type="text" id="phone" name="phone" value="{{ old('phone', Auth::user()->phone?->raw() ?? Auth::user()->phone) }}"
                                 placeholder="Contoh: 081234567890"
                                 class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition">
                         </div>

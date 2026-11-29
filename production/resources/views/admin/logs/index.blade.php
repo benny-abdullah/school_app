@@ -25,6 +25,9 @@
                 <i class="bi bi-file-earmark-excel-fill text-emerald-600"></i>
                 <span>Unduh Excel</span>
             </a>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-extrabold" title="Penyensoran Otomatis Nomor Kontak & NIK/NIP via Eloquent Casting (UU PDP No. 27/2022)">
+                <i class="bi bi-shield-lock-fill text-indigo-600"></i> Data Masking ISO 27701
+            </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
                 <i class="bi bi-shield-check"></i> Audit Trail Aktif
             </span>

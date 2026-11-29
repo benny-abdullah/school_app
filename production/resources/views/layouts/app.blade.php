@@ -167,6 +167,11 @@
                         <span class="sidebar-text">Log Audit ISO 27001</span>
                         <span class="ml-auto text-[10px] bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full font-bold">Audit</span>
                     </a>
+                    <a href="{{ route('admin.backups.index') }}" @click="if (window.innerWidth < 992) sidebarOpen = false" class="nav-link {{ request()->routeIs('admin.backups.*') ? 'active' : '' }}" title="Manajemen Snapshot Cadangan & Recovery (ISO 27001 A.8.13)">
+                        <i class="bi bi-hdd-network-fill text-base mr-3 text-purple-600"></i>
+                        <span class="sidebar-text">Backup & Recovery</span>
+                        <span class="ml-auto text-[10px] bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full font-bold">3-2-1</span>
+                    </a>
 
                     <!-- Kelompok: Pembinaan, Ekskul & Pengaduan -->
                     <div class="sidebar-heading px-3 pt-3 pb-1 flex items-center justify-between text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">

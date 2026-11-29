@@ -33,6 +33,7 @@ class Student extends Model
         return [
             'birth_date' => 'date',
             'point_balance' => 'integer',
+            'guardian_phone' => \App\Casts\MaskedPhone::class,
         ];
     }
 
@@ -169,5 +170,13 @@ class Student extends Model
             'inactive' => 'Nonaktif',
             default => ucfirst($this->status),
         };
+    }
+
+    /**
+     * Raw Guardian Phone Accessor
+     */
+    public function getRawGuardianPhoneAttribute(): ?string
+    {
+        return $this->guardian_phone instanceof \App\Casts\MaskedValue ? $this->guardian_phone->raw() : $this->guardian_phone;
     }
 }

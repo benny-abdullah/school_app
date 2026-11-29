@@ -58,6 +58,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'additional_info' => 'array',
+            'phone' => \App\Casts\MaskedPhone::class,
+            'nip_nuptk' => \App\Casts\MaskedNik::class,
         ];
     }
 
@@ -205,6 +207,23 @@ class User extends Authenticatable
         if ($this->role === 'orangtua') {
             return $this->nisn ?? $this->username ?? $this->email ?? '-';
         }
-        return $this->nip_nuptk ?? $this->username ?? $this->email ?? '-';
+        $rawNip = $this->nip_nuptk instanceof \App\Casts\MaskedValue ? $this->nip_nuptk->raw() : $this->nip_nuptk;
+        return $rawNip ?? $this->username ?? $this->email ?? '-';
+    }
+
+    /**
+     * Accessor raw phone
+     */
+    public function getRawPhoneAttribute(): ?string
+    {
+        return $this->phone instanceof \App\Casts\MaskedValue ? $this->phone->raw() : $this->phone;
+    }
+
+    /**
+     * Accessor raw NIP
+     */
+    public function getRawNipAttribute(): ?string
+    {
+        return $this->nip_nuptk instanceof \App\Casts\MaskedValue ? $this->nip_nuptk->raw() : $this->nip_nuptk;
     }
 }

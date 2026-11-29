@@ -87,6 +87,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/performances/{performance}/approve', [\App\Http\Controllers\GtkPerformanceController::class, 'approve'])->name('admin.performances.approve');
         Route::post('/admin/performances/{performance}/reject', [\App\Http\Controllers\GtkPerformanceController::class, 'reject'])->name('admin.performances.reject');
         Route::post('/admin/performances/bulk-approve', [\App\Http\Controllers\GtkPerformanceController::class, 'bulkApprove'])->name('admin.performances.bulk-approve');
+
+        // Manajemen Snapshot Backup 3-2-1 & Disaster Recovery (ISO 27001 Klausul A.8.13)
+        Route::get('/admin/backups', [\App\Http\Controllers\Admin\BackupController::class, 'index'])->name('admin.backups.index');
+        Route::post('/admin/backups', [\App\Http\Controllers\Admin\BackupController::class, 'store'])->name('admin.backups.store');
+        Route::get('/admin/backups/{backup}/download', [\App\Http\Controllers\Admin\BackupController::class, 'download'])->name('admin.backups.download');
+        Route::post('/admin/backups/{backup}/restore', [\App\Http\Controllers\Admin\BackupController::class, 'restore'])->name('admin.backups.restore');
+        Route::delete('/admin/backups/{backup}', [\App\Http\Controllers\Admin\BackupController::class, 'destroy'])->name('admin.backups.destroy');
     });
 
     // Modul Operasional & Kesiswaan (Operator & Supervisi Kepala Sekolah/Admin)

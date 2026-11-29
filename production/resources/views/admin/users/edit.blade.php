@@ -92,7 +92,7 @@
                     <label for="phone" class="form-label text-xs font-bold text-slate-800">
                         Nomor WhatsApp / HP
                     </label>
-                    <input type="text" name="phone" id="phone" value="{{ old('phone', $user->phone) }}" class="form-input text-xs">
+                    <input type="text" name="phone" id="phone" value="{{ old('phone', $user->phone?->raw() ?? $user->phone) }}" class="form-input text-xs">
                 </div>
 
                 <div>

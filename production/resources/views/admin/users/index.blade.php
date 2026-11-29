@@ -146,7 +146,7 @@
                                         NISN: {{ $u->nisn ?? '-' }}
                                     </span>
                                 @else
-                                    <span class="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-200">
+                                    <span class="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-200" title="Penyamaran NIP ISO 27701 & UU PDP">
                                         NIP: {{ $u->nip_nuptk ?? '-' }}
                                     </span>
                                 @endif
@@ -166,7 +166,10 @@
                                 </span>
                             </td>
                             <td>
-                                <div class="text-xs text-slate-700 font-medium">{{ $u->phone ?? '-' }}</div>
+                                <div class="text-xs text-slate-700 font-medium flex items-center gap-1" title="Kontak Pribadi Terproteksi ISO 27701">
+                                    <i class="bi bi-shield-check text-emerald-500 text-[10px]"></i>
+                                    <span>{{ $u->phone ?? '-' }}</span>
+                                </div>
                                 <div class="text-[10px] text-slate-400">{{ $u->email ?? '-' }}</div>
                             </td>
                             <td class="text-center">

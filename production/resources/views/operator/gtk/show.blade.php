@@ -158,7 +158,7 @@
                     <dt class="text-slate-500 font-medium">Nomor WhatsApp</dt>
                     <dd class="text-right">
                         @if($gtk->phone)
-                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $gtk->phone) }}" target="_blank" 
+                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $gtk->phone?->raw() ?? $gtk->phone) }}" target="_blank" 
                                 class="inline-flex items-center gap-1 font-mono font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
                                 <i class="bi bi-whatsapp"></i> {{ $gtk->phone }}
                             </a>

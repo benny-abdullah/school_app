@@ -26,8 +26,9 @@ class ActivityLog extends Model
     protected function casts(): array
     {
         return [
-            'properties' => 'array',
-            'created_at' => 'datetime',
+            'properties'  => 'array',
+            'created_at'  => 'datetime',
+            'description' => \App\Casts\MaskedAuditText::class,
         ];
     }
 

@@ -189,8 +189,8 @@
                             <td>
                                 <div class="font-semibold text-slate-800">{{ $s->guardian_name ?? 'Belum terdata' }}</div>
                                 @if($s->guardian_phone)
-                                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $s->guardian_phone) }}" target="_blank" class="text-[11px] text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-1 mt-0.5">
-                                        <i class="bi bi-whatsapp"></i> {{ $s->guardian_phone }}
+                                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $s->guardian_phone?->raw() ?? $s->guardian_phone) }}" target="_blank" class="text-[11px] text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-1 mt-0.5" title="Kirim WhatsApp (Data Masking ISO 27701)">
+                                        <i class="bi bi-whatsapp"></i> <span>{{ $s->guardian_phone }}</span>
                                     </a>
                                 @else
                                     <span class="text-[10px] text-slate-400">No WA belum diisi</span>
@@ -234,7 +234,8 @@
                                             'address' => $s->address ?? 'Alamat belum diisi',
                                             'guardian_name' => $s->guardian_name ?? '-',
                                             'guardian_relation' => $s->guardian_relation ?? 'Orang Tua / Wali',
-                                            'guardian_phone' => $s->guardian_phone ?? '-',
+                                            'guardian_phone' => $s->guardian_phone?->raw() ?? $s->guardian_phone ?? '-',
+                                            'masked_guardian_phone' => (string) ($s->guardian_phone ?? '-'),
                                             'point_balance' => $s->point_balance,
                                             'status' => ucfirst($s->status),
                                             'photo' => $s->photo ? asset('storage/' . $s->photo) : null,
@@ -415,8 +416,9 @@ function showStudentDetail(data) {
     // Contact link
     const phoneWrapper = document.getElementById('mGuardianPhoneWrapper');
     if (data.guardian_phone && data.guardian_phone !== '-') {
-        const cleanPhone = data.guardian_phone.replace(/[^0-9]/g, '');
-        phoneWrapper.innerHTML = `<a href="https://wa.me/${cleanPhone}" target="_blank" class="text-xs text-emerald-600 hover:text-emerald-700 font-bold flex items-center gap-1"><i class="bi bi-whatsapp"></i> ${data.guardian_phone}</a>`;
+        const cleanPhone = String(data.guardian_phone).replace(/[^0-9]/g, '');
+        const displayPhone = data.masked_guardian_phone || data.guardian_phone;
+        phoneWrapper.innerHTML = `<a href="https://wa.me/${cleanPhone}" target="_blank" class="text-xs text-emerald-600 hover:text-emerald-700 font-bold flex items-center gap-1" title="Kontak Resmi Terproteksi"><i class="bi bi-whatsapp"></i> ${displayPhone}</a>`;
     } else {
         phoneWrapper.innerHTML = `<span class="text-xs text-slate-400">Belum terdata</span>`;
     }

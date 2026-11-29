@@ -557,7 +557,7 @@
                                 </div>
                             </div>
 
-                            <button type="button" @click="quickGenerateWaForStudent('{{ $rs->student_id }}', '{{ addslashes($rs->student?->name) }}', '{{ $rs->student?->guardian_phone }}', {{ $rs->late_minutes }})"
+                            <button type="button" @click="quickGenerateWaForStudent('{{ $rs->student_id }}', '{{ addslashes($rs->student?->name) }}', '{{ $rs->student?->guardian_phone?->raw() ?? $rs->student?->guardian_phone }}', {{ $rs->late_minutes }})"
                                 class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold transition flex items-center gap-1 cursor-pointer">
                                 <i class="bi bi-whatsapp"></i> Buat WA
                             </button>
