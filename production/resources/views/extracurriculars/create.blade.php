@@ -22,6 +22,20 @@
 
     <!-- Form Container -->
     <div class="card p-6">
+        @if ($errors->any())
+            <div class="mb-6 bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs text-rose-800 flex items-start gap-3 shadow-xs">
+                <i class="bi bi-exclamation-octagon-fill text-rose-600 text-lg mt-0.5 shrink-0"></i>
+                <div class="space-y-1">
+                    <strong class="font-extrabold text-rose-900 text-sm">Penyimpanan Tidak Berhasil! Mohon Periksa Kolom Isian:</strong>
+                    <ul class="list-disc list-inside space-y-0.5 text-rose-700">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('extracurriculars.store') }}" class="space-y-6">
             @csrf
 
@@ -33,7 +47,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kode Unik <span class="text-rose-500">*</span></label>
-                        <input type="text" name="code" value="{{ old('code') }}" placeholder="Contoh: EKS-PRAMUKA" class="form-input text-xs w-full @error('code') border-rose-500 @enderror" required>
+                        <input type="text" name="code" value="{{ old('code') }}" placeholder="Contoh:001-EKS-PRAMUKA" class="form-input text-xs w-full @error('code') border-rose-500 @enderror" required>
                         @error('code') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                     </div>
 

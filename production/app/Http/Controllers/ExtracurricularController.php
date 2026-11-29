@@ -79,7 +79,21 @@ class ExtracurricularController extends Controller
             'target_grade_min'    => 'required|integer|min:1|max:6',
             'target_grade_max'    => 'required|integer|min:1|max:6',
             'description'         => 'nullable|string',
-            'is_active'           => 'boolean',
+            'is_active'           => 'nullable',
+        ], [
+            'code.required'               => 'Kode unik ekstrakurikuler wajib diisi.',
+            'code.unique'                 => 'Kode unik ini sudah pernah digunakan oleh ekskul lain. Silakan gunakan kode unik lain.',
+            'name.required'               => 'Nama kegiatan ekstrakurikuler wajib diisi.',
+            'category.required'           => 'Pilih kategori bidang ekstrakurikuler.',
+            'instructor_name.required'    => 'Nama pelatih / pembina wajib diisi.',
+            'schedule_day.required'       => 'Pilih hari pelaksanaan latihan rutin.',
+            'schedule_time_start.required'=> 'Waktu mulai latihan wajib diisi.',
+            'schedule_time_end.required'  => 'Waktu selesai latihan wajib diisi.',
+            'location.required'           => 'Tempat / lokasi latihan wajib diisi.',
+            'quota.required'              => 'Kapasitas kuota siswa wajib diisi.',
+            'quota.min'                   => 'Kapasitas kuota minimal 1 siswa.',
+            'target_grade_min.required'   => 'Pilih batas minimal jenjang kelas sasaran.',
+            'target_grade_max.required'   => 'Pilih batas maksimal jenjang kelas sasaran.',
         ]);
 
         $validated['is_active'] = $request->has('is_active');
@@ -129,7 +143,21 @@ class ExtracurricularController extends Controller
             'target_grade_min'    => 'required|integer|min:1|max:6',
             'target_grade_max'    => 'required|integer|min:1|max:6',
             'description'         => 'nullable|string',
-            'is_active'           => 'boolean',
+            'is_active'           => 'nullable',
+        ], [
+            'code.required'               => 'Kode unik ekstrakurikuler wajib diisi.',
+            'code.unique'                 => 'Kode unik ini sudah digunakan oleh ekskul lain.',
+            'name.required'               => 'Nama kegiatan ekstrakurikuler wajib diisi.',
+            'category.required'           => 'Pilih kategori bidang ekstrakurikuler.',
+            'instructor_name.required'    => 'Nama pelatih / pembina wajib diisi.',
+            'schedule_day.required'       => 'Pilih hari pelaksanaan latihan rutin.',
+            'schedule_time_start.required'=> 'Waktu mulai latihan wajib diisi.',
+            'schedule_time_end.required'  => 'Waktu selesai latihan wajib diisi.',
+            'location.required'           => 'Tempat / lokasi latihan wajib diisi.',
+            'quota.required'              => 'Kapasitas kuota siswa wajib diisi.',
+            'quota.min'                   => 'Kapasitas kuota minimal 1 siswa.',
+            'target_grade_min.required'   => 'Pilih batas minimal jenjang kelas sasaran.',
+            'target_grade_max.required'   => 'Pilih batas maksimal jenjang kelas sasaran.',
         ]);
 
         $validated['is_active'] = $request->has('is_active');

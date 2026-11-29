@@ -22,6 +22,20 @@
 
     <!-- Form Container -->
     <div class="card p-6">
+        @if ($errors->any())
+            <div class="mb-6 bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs text-rose-800 flex items-start gap-3 shadow-xs">
+                <i class="bi bi-exclamation-octagon-fill text-rose-600 text-lg mt-0.5 shrink-0"></i>
+                <div class="space-y-1">
+                    <strong class="font-extrabold text-rose-900 text-sm">Penyimpanan Tidak Berhasil! Mohon Periksa Kolom Isian:</strong>
+                    <ul class="list-disc list-inside space-y-0.5 text-rose-700">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('extracurriculars.update', $extracurricular) }}" class="space-y-6">
             @csrf
             @method('PUT')
