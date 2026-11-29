@@ -255,6 +255,24 @@ class AttendanceRuleEngineService
         // EVALUASI MODE 3: PULANG SORE
         // -------------------------------------------------------------
         if ($activeMode === 'pulang') {
+            if (!empty($attendance->checkout_time)) {
+                $recipientEmail = $student->guardian_email ?: $student->parentUser?->email;
+                return [
+                    'success'      => true,
+                    'type'         => 'already_checked_out',
+                    'sound'        => 'info_chime',
+                    'message'      => "Siswa {$student->name} SUDAH TERCATAT PULANG sebelumnya pukul {$attendance->checkout_time}.",
+                    'email_sent'   => false,
+                    'already'      => true,
+                    'email_target' => $recipientEmail,
+                    'student'      => $student,
+                    'attendance'   => $attendance,
+                    'status_label' => 'Sudah Tap Pulang',
+                    'status_color' => 'purple',
+                    'time'         => $currentTime,
+                ];
+            }
+
             $attendance->checkout_time = $currentTime;
 
             // Jika siswa belum tap pagi, tetap dicatat hadir pulang agar tidak alpa sepihak

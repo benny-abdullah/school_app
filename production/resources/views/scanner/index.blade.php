@@ -334,7 +334,7 @@
                     </div>
                 </template>
 
-                <!-- Status Jika Siswa Sudah Hadir Sebelumnya -->
+                <!-- Status Jika Siswa Sudah Hadir / Pulang Sebelumnya -->
                 <template x-if="lastResult && lastResult.already">
                     <div class="mt-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-2.5 text-xs">
                         <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-base shadow-2xs">
@@ -342,10 +342,10 @@
                         </span>
                         <div class="flex-1 min-w-0">
                             <div class="font-bold text-amber-950">
-                                Siswa Sudah Hadir (Data Tidak Diduplikasi)
+                                Sudah Melakukan Presensi (Data Terlindungi)
                             </div>
                             <div class="text-[11px] text-amber-700 mt-0.5">
-                                Email notifikasi kehadiran telah dikirimkan saat tap masuk pertama kali.
+                                Notifikasi email telah dikirimkan ke wali murid saat tap pertama kali.
                                 <template x-if="lastResult.email_target">
                                     <span class="block font-mono text-[10px] text-amber-900 mt-0.5 font-semibold" x-text="'Alamat Wali: ' + lastResult.email_target"></span>
                                 </template>
