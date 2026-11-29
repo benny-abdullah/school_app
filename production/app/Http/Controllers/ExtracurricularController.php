@@ -13,6 +13,7 @@ use App\Services\ExportService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class ExtracurricularController extends Controller
 {
@@ -331,20 +332,28 @@ class ExtracurricularController extends Controller
         // Keamanan Zero-IDOR: Pastikan siswa benar-benar anak didik di rombel wali kelas ini
         abort_if($enrollment->student->classroom_id !== $classroom?->id, 403, 'Anda tidak berhak memverifikasi siswa di luar rombel binaan Anda.');
 
+        // Cek sisa kuota ekstrakurikuler
+        $ekskul = $enrollment->extracurricular;
+        if ($ekskul->remaining_quota <= 0 && $enrollment->final_status !== 'approved') {
+            return back()->with('error', "Mohon maaf, kuota peserta untuk '{$ekskul->name}' sudah penuh (Maksimal {$ekskul->quota} siswa)!");
+        }
+
+        // Approval tunggal oleh Wali Kelas langsung mengesahkan kepesertaan siswa secara resmi
         $enrollment->update([
             'homeroom_status'      => 'approved',
             'homeroom_teacher_id'  => $user->id,
             'homeroom_approved_at' => now(),
-            'homeroom_notes'       => $request->input('notes', 'Diverifikasi layak oleh Wali Kelas'),
+            'homeroom_notes'       => $request->input('notes', 'Disetujui dan disahkan oleh Wali Kelas'),
+            'final_status'         => 'approved',
         ]);
 
         ActivityLog::record(
             'APPROVE_ENROLLMENT_GURU',
             'Verifikasi Ekskul Wali Kelas',
-            "Wali kelas menyetujui usulan ekskul: {$enrollment->student->name} ({$classroom->code}) -> {$enrollment->extracurricular->name}"
+            "Wali kelas menyetujui & mengesahkan usulan ekskul: {$enrollment->student->name} ({$classroom->code}) -> {$ekskul->name}"
         );
 
-        return back()->with('success', "Usulan ekskul {$enrollment->student->name} berhasil diverifikasi! Menunggu pengesahan akhir Kepala Sekolah.");
+        return back()->with('success', "Pendaftaran ekskul ananda {$enrollment->student->name} berhasil disetujui & disahkan oleh Wali Kelas!");
     }
 
     public function rejectWalikelas(Request $request, ExtracurricularEnrollment $enrollment)
@@ -603,13 +612,68 @@ class ExtracurricularController extends Controller
                 ]);
         }
 
+        // Upload berkas scan / foto presensi fisik bertanda tangan jika disertakan
+        if ($request->hasFile('attendance_sheet')) {
+            $request->validate([
+                'attendance_sheet' => 'file|mimes:jpg,jpeg,png,pdf|max:5120',
+            ], [
+                'attendance_sheet.mimes' => 'Format berkas bukti presensi harus berupa JPG, PNG, atau PDF.',
+                'attendance_sheet.max'   => 'Ukuran berkas scan maksimal 5 MB.',
+            ]);
+
+            if ($session->attendance_sheet_file && Storage::disk('public')->exists($session->attendance_sheet_file)) {
+                Storage::disk('public')->delete($session->attendance_sheet_file);
+            }
+
+            $path = $request->file('attendance_sheet')->store('extracurricular_sheets', 'public');
+            $session->update([
+                'attendance_sheet_file'        => $path,
+                'attendance_sheet_uploaded_at' => now(),
+                'attendance_sheet_uploaded_by' => Auth::id(),
+            ]);
+        }
+
         ActivityLog::record(
             'UPDATE_EKUSKUL_ATTENDANCE',
             'Presensi Latihan Ekskul',
             "Memperbarui presensi latihan {$session->extracurricular->name} sesi {$session->session_date->format('d/m/Y')}"
         );
 
-        return back()->with('success', 'Presensi sesi latihan ekstrakurikuler berhasil disimpan!');
+        return back()->with('success', 'Presensi sesi latihan ekstrakurikuler & berkas dokumen berhasil disimpan!');
+    }
+
+    /**
+     * Upload mandiri berkas scan daftar hadir fisik bertanda tangan
+     */
+    public function uploadAttendanceSheet(Request $request, ExtracurricularSession $session)
+    {
+        $request->validate([
+            'attendance_sheet' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+        ], [
+            'attendance_sheet.required' => 'Pilih berkas foto/scan daftar hadir fisik bertanda tangan.',
+            'attendance_sheet.mimes'    => 'Format berkas harus berupa JPG, PNG, atau PDF.',
+            'attendance_sheet.max'      => 'Ukuran berkas maksimal 5 MB.',
+        ]);
+
+        if ($session->attendance_sheet_file && Storage::disk('public')->exists($session->attendance_sheet_file)) {
+            Storage::disk('public')->delete($session->attendance_sheet_file);
+        }
+
+        $path = $request->file('attendance_sheet')->store('extracurricular_sheets', 'public');
+
+        $session->update([
+            'attendance_sheet_file'        => $path,
+            'attendance_sheet_uploaded_at' => now(),
+            'attendance_sheet_uploaded_by' => Auth::id(),
+        ]);
+
+        ActivityLog::record(
+            'UPLOAD_EKUSKUL_ATTENDANCE_SHEET',
+            'Unggah Bukti Presensi Fisik',
+            "Mengunggah bukti scan presensi fisik {$session->extracurricular->name} tanggal {$session->session_date->format('d/m/Y')}"
+        );
+
+        return back()->with('success', 'Berkas scan daftar hadir fisik bertanda tangan berhasil diunggah!');
     }
 
     /**
@@ -729,5 +793,104 @@ class ExtracurricularController extends Controller
             compact('session', 'attendances'),
             'portrait'
         );
+    }
+
+    /**
+     * Cetak Blanko Lembar Hadir Fisik Manual Lapangan untuk Pembina (PDF Siap Pakai)
+     */
+    public function printBlankSheet(Extracurricular $extracurricular)
+    {
+        $extracurricular->load(['approvedEnrollments.student.classroom']);
+        $students = $extracurricular->approvedEnrollments->map(fn($enr) => $enr->student)->filter()->sortBy('name');
+
+        return ExportService::pdf(
+            'Blanko_Presensi_Lapangan_' . $extracurricular->code,
+            'exports.extracurricular_blank_attendance_pdf',
+            compact('extracurricular', 'students'),
+            'portrait'
+        );
+    }
+
+    /**
+     * =========================================================================
+     * 7. DASBOR & ANALITIK REKAPITULASI EKSTRAKURIKULER (EKSKLUSIF ROLE ADMIN)
+     * =========================================================================
+     */
+    public function dashboardAdmin(Request $request)
+    {
+        abort_if(!Auth::user()->isAdmin(), 403, 'Akses khusus Kepala Sekolah (Super Admin).');
+
+        $totalStudents = Student::count();
+        $totalApprovedEnrollments = ExtracurricularEnrollment::where('final_status', 'approved')->count();
+        $uniqueEnrolledStudents = ExtracurricularEnrollment::where('final_status', 'approved')->distinct('student_id')->count('student_id');
+        $participationRate = $totalStudents > 0 ? round(($uniqueEnrolledStudents / $totalStudents) * 100, 1) : 0;
+
+        $totalSessions = ExtracurricularSession::count();
+        $uploadedSheetsCount = ExtracurricularSession::whereNotNull('attendance_sheet_file')->count();
+        $uploadComplianceRate = $totalSessions > 0 ? round(($uploadedSheetsCount / $totalSessions) * 100, 1) : 0;
+
+        $totalAttendances = ExtracurricularAttendance::count();
+        $totalPresent = ExtracurricularAttendance::where('status', 'Hadir')->count();
+        $avgAttendanceRate = $totalAttendances > 0 ? round(($totalPresent / $totalAttendances) * 100, 1) : 0;
+
+        // Rekap performa dan kepatuhan per program ekstrakurikuler
+        $programs = Extracurricular::withCount(['approvedEnrollments', 'sessions'])
+            ->with(['sessions.attendances', 'sessions.sheetUploader'])
+            ->get()
+            ->map(function ($program) {
+                $sessions = $program->sessions;
+                $uploadedCount = $sessions->whereNotNull('attendance_sheet_file')->count();
+                $allAttendances = $sessions->flatMap->attendances;
+                $totalAtt = $allAttendances->count();
+                $presentAtt = $allAttendances->where('status', 'Hadir')->count();
+                $rate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100, 1) : 0;
+
+                return [
+                    'id'               => $program->id,
+                    'code'             => $program->code,
+                    'name'             => $program->name,
+                    'category'         => $program->category,
+                    'instructor_name'  => $program->instructor_name,
+                    'instructor_phone' => $program->instructor_phone,
+                    'quota'            => $program->quota,
+                    'approved_count'   => $program->approved_enrollments_count,
+                    'remaining_quota'  => $program->remaining_quota,
+                    'sessions_count'   => $program->sessions_count,
+                    'uploaded_count'   => $uploadedCount,
+                    'attendance_rate'  => $rate,
+                    'is_active'        => $program->is_active,
+                ];
+            });
+
+        // Rekap Partisipasi per Rombel (28 Kelas: 1A s/d 6E)
+        $classrooms = Classroom::withCount(['students', 'students as enrolled_students_count' => function ($query) {
+            $query->whereHas('extracurricularEnrollments', fn($q) => $q->where('final_status', 'approved'));
+        }])->orderBy('grade_level')->orderBy('section')->get();
+
+        // Kategori Sebaran Ekstrakurikuler
+        $categories = Extracurricular::selectRaw('category, count(*) as total_programs')
+            ->groupBy('category')
+            ->get();
+
+        // Riwayat Sesi Latihan Terbaru Beserta Status Berkas Bukti Fisik
+        $recentSessions = ExtracurricularSession::with(['extracurricular', 'sheetUploader', 'attendances'])
+            ->orderBy('session_date', 'desc')
+            ->limit(10)
+            ->get();
+
+        $kpis = [
+            'total_students'         => $totalStudents,
+            'unique_enrolled'        => $uniqueEnrolledStudents,
+            'total_approved'         => $totalApprovedEnrollments,
+            'participation_rate'     => $participationRate,
+            'total_sessions'         => $totalSessions,
+            'uploaded_sheets'        => $uploadedSheetsCount,
+            'upload_compliance_rate' => $uploadComplianceRate,
+            'avg_attendance_rate'    => $avgAttendanceRate,
+            'total_programs'         => Extracurricular::count(),
+            'active_programs'        => Extracurricular::where('is_active', true)->count(),
+        ];
+
+        return view('extracurriculars.reports.dashboard', compact('kpis', 'programs', 'classrooms', 'categories', 'recentSessions'));
     }
 }

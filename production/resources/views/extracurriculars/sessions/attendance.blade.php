@@ -13,19 +13,25 @@
                 </span>
                 <span class="text-xs font-mono font-bold text-slate-400">{{ $session->extracurricular->code }}</span>
             </div>
-            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Lembar Presensi Sesi Latihan</h1>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Presensi Sesi Latihan & Upload Bukti Fisik</h1>
             <p class="text-xs text-slate-500 mt-1">
                 Tanggal: <strong class="text-slate-800">{{ $session->session_date->translatedFormat('l, d F Y') }}</strong> ({{ $session->start_time }} - {{ $session->end_time }} WIB) &bull; Pembina: <strong class="text-slate-800">{{ $session->instructor_present }}</strong>
             </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+            <!-- Cetak Blanko Manual Lapangan untuk Pembina -->
+            <a href="{{ route('extracurriculars.blank_sheet.pdf', $session->extracurricular) }}" class="btn-secondary px-3.5 py-2 text-xs flex items-center gap-1.5 shadow-xs border border-indigo-200 text-indigo-700 hover:bg-indigo-50" target="_blank" title="Cetak lembar absen fisik kosong untuk dicentang pembina di lapangan">
+                <i class="bi bi-file-earmark-ruled-fill text-indigo-600"></i>
+                <span>Cetak Blanko Lapangan</span>
+            </a>
+            <!-- Cetak Berita Acara Presensi Resmi Hasil Input Sistem -->
             <a href="{{ route('extracurriculars.sessions.attendance.pdf', $session) }}" class="btn-secondary px-3.5 py-2 text-xs flex items-center gap-1.5 shadow-xs border border-rose-200 text-rose-700 hover:bg-rose-50" target="_blank">
                 <i class="bi bi-printer-fill text-rose-600"></i>
-                <span>Cetak Presensi (PDF)</span>
+                <span>Cetak Berita Acara (PDF)</span>
             </a>
             <a href="{{ route('extracurriculars.sessions.index', $session->extracurricular) }}" class="btn-secondary px-3 py-2 text-xs flex items-center gap-1">
-                <i class="bi bi-arrow-left"></i> Kembali ke Daftar Sesi
+                <i class="bi bi-arrow-left"></i> Kembali
             </a>
         </div>
     </div>
@@ -57,38 +63,95 @@
         </div>
     </div>
 
-    <!-- Toolbar: Barcode Scanner & 1-Click "Set Semua Hadir" -->
-    <div class="card p-4 bg-gradient-to-r from-slate-50 via-white to-slate-50 border border-slate-200">
+    <!-- Panel Unggah Berkas Scan / Foto Bukti Daftar Hadir Fisik Bertanda Tangan -->
+    <div class="card p-5 bg-gradient-to-r from-slate-50 via-white to-indigo-50/30 border border-slate-200">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                        <i class="bi bi-file-earmark-check-fill text-indigo-600"></i> Dokumen Fisik Bukti Presensi Bertanda Tangan
+                    </span>
+                    @if($session->attendance_sheet_file)
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                            <i class="bi bi-check-circle-fill text-emerald-600"></i> Berkas Terunggah
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
+                            <i class="bi bi-exclamation-circle-fill text-amber-600"></i> Belum Diunggah
+                        </span>
+                    @endif
+                </div>
+                <p class="text-xs text-slate-500">
+                    Upload hasil scan atau foto lembar daftar hadir fisik yang telah dicentang dan ditandatangani oleh pembina/pelatih di lapangan.
+                </p>
+                @if($session->attendance_sheet_file)
+                    <div class="text-[11px] text-slate-500 mt-2 flex items-center gap-3">
+                        <span class="text-slate-600">
+                            <i class="bi bi-person-check"></i> Diunggah oleh: <strong>{{ $session->sheetUploader?->name ?? 'Operator' }}</strong>
+                        </span>
+                        <span>&bull;</span>
+                        <span class="text-slate-600">
+                            <i class="bi bi-clock-history"></i> {{ $session->attendance_sheet_uploaded_at?->format('d/m/Y H:i') }} WIB
+                        </span>
+                        <span>&bull;</span>
+                        <a href="{{ $session->attendance_sheet_url }}" target="_blank" class="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 font-bold underline">
+                            <i class="bi bi-eye-fill"></i> Lihat Pratinjau Berkas
+                        </a>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Upload Form Terpisah / Cepat -->
+            <form action="{{ route('extracurriculars.sessions.sheet.upload', $session) }}" method="POST" enctype="multipart/form-data" class="flex items-center gap-2">
+                @csrf
+                <div>
+                    <input type="file" name="attendance_sheet" accept=".jpg,.jpeg,.png,.pdf" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" required>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Format: JPG, PNG, atau PDF (Maks. 5 MB)</span>
+                </div>
+                <button type="submit" class="btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer shadow-xs whitespace-nowrap">
+                    <i class="bi bi-upload"></i>
+                    <span>{{ $session->attendance_sheet_file ? 'Ganti Berkas' : 'Unggah Bukti' }}</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toolbar: Barcode Scanner & Tombol Fleksibel Centang Semua / Kosongkan Semua -->
+    <div class="card p-4 bg-white border border-slate-200 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <!-- Fast Barcode / NISN Input -->
             <div class="flex-1 max-w-md">
-                <label class="block text-[11px] font-extrabold text-indigo-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                    <i class="bi bi-upc-scan text-sm"></i> Pemindai Barcode Kartu Pelajar / Input Cepat NISN
+                <label class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                    <i class="bi bi-upc-scan text-sm text-indigo-600"></i> Pemindai Barcode / Input Cepat NISN
                 </label>
                 <form id="scanForm" onsubmit="handleScanSubmit(event)" class="flex gap-2">
                     <div class="relative flex-1">
-                        <input type="text" id="scanInput" placeholder="Arahkan barcode scanner / ketik NISN lalu Enter..." class="form-input text-xs py-2 pl-8 w-full border-indigo-200 focus:border-indigo-500 focus:ring-indigo-500" autocomplete="off" autofocus>
+                        <input type="text" id="scanInput" placeholder="Arahkan barcode scanner / ketik NISN lalu Enter..." class="form-input text-xs py-2 pl-8 w-full border-slate-300 focus:border-indigo-500 focus:ring-indigo-500" autocomplete="off">
                         <i class="bi bi-barcode absolute left-2.5 top-2.5 text-slate-400 text-sm"></i>
                     </div>
-                    <button type="submit" class="btn-primary px-3.5 py-2 text-xs flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">
+                    <button type="submit" class="btn-secondary px-3.5 py-2 text-xs flex items-center gap-1 border border-indigo-200 text-indigo-700 hover:bg-indigo-50 cursor-pointer">
                         <i class="bi bi-check-lg"></i> Scan
                     </button>
                 </form>
                 <div id="scanResultMsg" class="text-[11px] mt-1 font-bold hidden"></div>
             </div>
 
-            <!-- Fast Action: Set Semua Hadir -->
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="setAllPresent()" class="btn-secondary px-3.5 py-2 text-xs flex items-center gap-1.5 text-emerald-700 border-emerald-300 hover:bg-emerald-50 shadow-xs cursor-pointer">
+            <!-- Tombol Aksi Cepat: Centang Semua vs Kosongkan Semua -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="setAllPresent()" class="btn-secondary px-3.5 py-2 text-xs flex items-center gap-1.5 text-emerald-700 border-emerald-300 hover:bg-emerald-50 shadow-xs cursor-pointer font-bold" title="Centang semua siswa menjadi Hadir">
                     <i class="bi bi-check-all text-base text-emerald-600"></i>
-                    <span>Tandai Semua Siswa: HADIR</span>
+                    <span>Centang Semua: HADIR</span>
+                </button>
+                <button type="button" onclick="setAllAlpa()" class="btn-secondary px-3.5 py-2 text-xs flex items-center gap-1.5 text-rose-700 border-rose-300 hover:bg-rose-50 shadow-xs cursor-pointer font-bold" title="Kosongkan semua centang hadir (atur ke Alpa)">
+                    <i class="bi bi-dash-circle text-base text-rose-600"></i>
+                    <span>Kosongkan / Reset Semua</span>
                 </button>
             </div>
         </div>
     </div>
 
     <!-- Lembar Presensi Form -->
-    <form method="POST" action="{{ route('extracurriculars.sessions.attendance.save', $session) }}" id="attendanceForm">
+    <form method="POST" action="{{ route('extracurriculars.sessions.attendance.save', $session) }}" enctype="multipart/form-data" id="attendanceForm">
         @csrf
         <div class="card overflow-hidden">
             <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
@@ -124,7 +187,7 @@
                                     </span>
                                 </td>
 
-                                <!-- Radio Buttons Status Kehadiran -->
+                                <!-- Status Kehadiran Fleksibel (Radio Button Pill) -->
                                 <td class="py-3 px-4 text-center">
                                     <div class="inline-flex items-center p-1 bg-slate-100 rounded-xl gap-1">
                                         <label class="cursor-pointer">
@@ -174,12 +237,12 @@
             <!-- Sticky Bottom Toolbar -->
             <div class="p-4 border-t border-slate-100 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <span class="text-xs text-slate-500">
-                    Perubahan presensi disimpan ke pangkalan data sekolah secara permanen.
+                    Pastikan checklist sesuai dengan lembar manual fisik yang ditandatangani pembina.
                 </span>
                 <div class="flex items-center gap-2">
                     <button type="submit" class="btn-primary px-6 py-2 text-xs flex items-center gap-2 shadow-xs cursor-pointer">
                         <i class="bi bi-check2-circle text-base"></i>
-                        <span>Simpan Perubahan Presensi</span>
+                        <span>Simpan Hasil Presensi</span>
                     </button>
                 </div>
             </div>
@@ -198,29 +261,35 @@
             gain.connect(ctx.destination);
             
             if (isSuccess) {
-                osc.frequency.setValueAtTime(880, ctx.currentTime); // A5
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
                 gain.gain.setValueAtTime(0.15, ctx.currentTime);
                 osc.start();
                 osc.stop(ctx.currentTime + 0.12);
             } else {
-                osc.frequency.setValueAtTime(220, ctx.currentTime); // A3 error
+                osc.frequency.setValueAtTime(220, ctx.currentTime);
                 gain.gain.setValueAtTime(0.2, ctx.currentTime);
                 osc.start();
                 osc.stop(ctx.currentTime + 0.25);
             }
-        } catch (e) {
-            // Audio context not allowed or unsupported
-        }
+        } catch (e) {}
     }
 
-    // 1-Click "Set Semua Hadir"
+    // 1-Click "Centang Semua Hadir (Check All)"
     function setAllPresent() {
         const rows = document.querySelectorAll('.att-row');
         rows.forEach(row => {
             const hadirRadio = row.querySelector('input[value="Hadir"]');
-            if (hadirRadio) {
-                hadirRadio.checked = true;
-            }
+            if (hadirRadio) hadirRadio.checked = true;
+        });
+        recalculateKPI();
+    }
+
+    // 1-Click "Kosongkan Semua / Reset (Uncheck All)"
+    function setAllAlpa() {
+        const rows = document.querySelectorAll('.att-row');
+        rows.forEach(row => {
+            const alpaRadio = row.querySelector('input[value="Alpa"]');
+            if (alpaRadio) alpaRadio.checked = true;
         });
         recalculateKPI();
     }
@@ -275,7 +344,6 @@
                 resultMsg.className = "text-[11px] mt-1 font-bold text-emerald-600";
                 resultMsg.innerHTML = '<i class="bi bi-check-circle-fill"></i> ' + data.message;
 
-                // Cari baris siswa di tabel berdasarkan NISN/NIS dan centang "Hadir"
                 let targetRow = document.querySelector(`.att-row[data-nisn="${identifier}"]`) 
                              || document.querySelector(`.att-row[data-nis="${identifier}"]`);
 
@@ -283,7 +351,6 @@
                     const hadirRadio = targetRow.querySelector('input[value="Hadir"]');
                     if (hadirRadio) hadirRadio.checked = true;
 
-                    // Efek visual highlight baris
                     targetRow.classList.add('bg-emerald-50', 'ring-2', 'ring-emerald-400');
                     setTimeout(() => {
                         targetRow.classList.remove('bg-emerald-50', 'ring-2', 'ring-emerald-400');

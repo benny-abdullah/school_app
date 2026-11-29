@@ -141,6 +141,11 @@
                         <span class="sidebar-text">Analisis AI Kesiswaan</span>
                         <span class="ml-auto text-[10px] bg-violet-50 text-violet-700 px-2 py-0.5 rounded-full font-bold">Live AI</span>
                     </a>
+                    <a href="{{ route('admin.extracurriculars.dashboard') }}" @click="if (window.innerWidth < 992) sidebarOpen = false" class="nav-link {{ request()->routeIs('admin.extracurriculars.dashboard') ? 'active' : '' }}" title="Dasbor & Rekapitulasi Ekstrakurikuler">
+                        <i class="bi bi-bar-chart-line-fill text-base mr-3 text-indigo-600"></i>
+                        <span class="sidebar-text">Dasbor Rekap Ekskul</span>
+                        <span class="ml-auto text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full font-bold">Rekap</span>
+                    </a>
 
                     <!-- Kelompok: Tata Kelola & Keamanan Sistem -->
                     <div class="sidebar-heading px-3 pt-3 pb-1 flex items-center justify-between text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">

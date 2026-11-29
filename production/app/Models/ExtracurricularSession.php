@@ -18,6 +18,9 @@ class ExtracurricularSession extends Model
         'end_time',
         'activity_summary',
         'instructor_present',
+        'attendance_sheet_file',
+        'attendance_sheet_uploaded_at',
+        'attendance_sheet_uploaded_by',
         'created_by',
     ];
 
@@ -25,6 +28,7 @@ class ExtracurricularSession extends Model
     {
         return [
             'session_date' => 'date',
+            'attendance_sheet_uploaded_at' => 'datetime',
         ];
     }
 
@@ -50,6 +54,22 @@ class ExtracurricularSession extends Model
     public function attendances(): HasMany
     {
         return $this->hasMany(ExtracurricularAttendance::class, 'session_id');
+    }
+
+    /**
+     * Relasi ke Petugas yang Mengunggah Berkas Scan Presensi Fisik
+     */
+    public function sheetUploader(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'attendance_sheet_uploaded_by');
+    }
+
+    /**
+     * Accessor URL Berkas Scan Presensi Fisik
+     */
+    public function getAttendanceSheetUrlAttribute(): ?string
+    {
+        return $this->attendance_sheet_file ? asset('storage/' . $this->attendance_sheet_file) : null;
     }
 
     /**

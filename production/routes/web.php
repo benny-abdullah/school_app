@@ -78,6 +78,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/admin/complaints/{complaint}', [\App\Http\Controllers\SchoolComplaintController::class, 'updateStatus'])->name('admin.complaints.update_status');
 
         // Pengesahan Resmi Pendaftaran Ekstrakurikuler (Eksklusif Kepala Sekolah / Admin)
+        Route::get('/admin/extracurricular-dashboard', [\App\Http\Controllers\ExtracurricularController::class, 'dashboardAdmin'])->name('admin.extracurriculars.dashboard');
         Route::post('admin/extracurricular-enrollments/{enrollment}/approve', [\App\Http\Controllers\ExtracurricularController::class, 'approveAdmin'])->name('extracurriculars.enrollments.approve');
         Route::post('admin/extracurricular-enrollments/{enrollment}/reject', [\App\Http\Controllers\ExtracurricularController::class, 'rejectAdmin'])->name('extracurriculars.enrollments.reject');
     });
@@ -137,7 +138,9 @@ Route::middleware('auth')->group(function () {
         Route::get('operator/extracurricular-sessions/{session}/attendance', [\App\Http\Controllers\ExtracurricularController::class, 'attendanceSheet'])->name('extracurriculars.sessions.attendance');
         Route::post('operator/extracurricular-sessions/{session}/attendance', [\App\Http\Controllers\ExtracurricularController::class, 'attendanceSave'])->name('extracurriculars.sessions.attendance.save');
         Route::post('operator/extracurricular-sessions/{session}/attendance-scan', [\App\Http\Controllers\ExtracurricularController::class, 'attendanceScan'])->name('extracurriculars.sessions.attendance.scan');
+        Route::post('operator/extracurricular-sessions/{session}/sheet-upload', [\App\Http\Controllers\ExtracurricularController::class, 'uploadAttendanceSheet'])->name('extracurriculars.sessions.sheet.upload');
         Route::get('operator/extracurricular-sessions/{session}/attendance-pdf', [\App\Http\Controllers\ExtracurricularController::class, 'exportAttendancePdf'])->name('extracurriculars.sessions.attendance.pdf');
+        Route::get('operator/extracurriculars/{extracurricular}/blank-sheet-pdf', [\App\Http\Controllers\ExtracurricularController::class, 'printBlankSheet'])->name('extracurriculars.blank_sheet.pdf');
     });
 
     // Dashboard Guru & Wali Kelas
