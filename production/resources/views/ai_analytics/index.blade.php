@@ -577,24 +577,33 @@
                     <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                         <i class="bi bi-bar-chart-fill text-indigo-600"></i> Rekap Kehadiran 28 Rombel
                     </span>
-                    <span class="text-[10px] text-slate-400 font-semibold">Tahun Ajaran 2025/2026</span>
+                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                        {{ $context['present_count'] + $context['late_count'] }} Siswa Hadir Hari Ini
+                    </span>
                 </div>
 
                 <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
                     @foreach($rombelStats as $rombel)
-                        <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+                        @php
+                            $hasAttendance = ($rombel['present'] > 0 || $rombel['late'] > 0);
+                        @endphp
+                        <div class="p-2 rounded-xl {{ $hasAttendance ? 'bg-emerald-50/70 border border-emerald-300 shadow-2xs' : 'bg-slate-50 border border-slate-200/70' }} text-xs transition">
                             <div class="flex items-center justify-between mb-1">
-                                <span class="font-bold text-slate-900">Kelas {{ $rombel['code'] }}</span>
-                                <span class="font-mono font-bold text-[11px]"
-                                    class="{{ $rombel['percent'] >= 90 ? 'text-emerald-600' : 'text-amber-600' }}">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold text-slate-900">Kelas {{ $rombel['code'] }}</span>
+                                    @if($hasAttendance)
+                                        <span class="text-[9px] bg-emerald-200 text-emerald-800 px-1.5 py-0.2 rounded font-bold uppercase tracking-wider">Aktif</span>
+                                    @endif
+                                </div>
+                                <span class="font-mono font-bold text-[11px] {{ $hasAttendance ? 'text-emerald-700 font-extrabold' : 'text-slate-400' }}">
                                     {{ $rombel['percent'] }}% Hadir
                                 </span>
                             </div>
                             <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                                <div class="h-1.5 rounded-full transition-all duration-300 {{ $rombel['percent'] >= 90 ? 'bg-emerald-500' : 'bg-amber-500' }}"
-                                    style="width: {{ $rombel['percent'] }}%"></div>
+                                <div class="h-1.5 rounded-full transition-all duration-300 {{ $hasAttendance ? 'bg-emerald-500' : 'bg-slate-300' }}"
+                                    style="width: {{ max($rombel['percent'], $hasAttendance ? 4 : 0) }}%"></div>
                             </div>
-                            <div class="flex items-center justify-between text-[10px] text-slate-500 mt-1">
+                            <div class="flex items-center justify-between text-[10px] {{ $hasAttendance ? 'text-emerald-800 font-semibold' : 'text-slate-500' }} mt-1">
                                 <span>{{ $rombel['present'] }} Tepat Waktu</span>
                                 <span>{{ $rombel['late'] }} Terlambat</span>
                             </div>

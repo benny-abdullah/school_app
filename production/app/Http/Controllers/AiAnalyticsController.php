@@ -45,7 +45,7 @@ class AiAnalyticsController extends Controller
                 'late'     => $late,
                 'percent'  => $percent,
             ];
-        });
+        })->sortByDesc(fn($r) => ($r['present'] + $r['late']))->values();
 
         // Daftar siswa berisiko (terlambat / perlu perhatian)
         $riskStudents = Attendance::today()

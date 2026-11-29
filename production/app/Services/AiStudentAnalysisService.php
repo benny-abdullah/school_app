@@ -153,15 +153,25 @@ class AiStudentAnalysisService
             ];
         })->values()->toArray();
 
+        // Rombel yang sudah melakukan presensi hari ini
+        $presentClasses = [];
+        foreach ($todayAttendances as $att) {
+            $code = $att->student?->classroom?->code;
+            if ($code) {
+                $presentClasses[$code] = ($presentClasses[$code] ?? 0) + 1;
+            }
+        }
+
         return [
-            'total_students' => $totalStudents,
-            'total_classes'  => $totalClasses,
-            'present_count'  => $presentCount,
-            'late_count'     => $lateCount,
-            'gatepass_count' => $gatepassCount,
-            'attendance_rate'=> $totalStudents > 0 ? round(($presentCount + $lateCount) / $totalStudents * 100, 1) : 0,
-            'late_students'  => $lateStudents,
-            'tanggal'        => $today->translatedFormat('l, d F Y'),
+            'total_students'  => $totalStudents,
+            'total_classes'   => $totalClasses,
+            'present_count'   => $presentCount,
+            'late_count'      => $lateCount,
+            'gatepass_count'  => $gatepassCount,
+            'attendance_rate' => $totalStudents > 0 ? round(($presentCount + $lateCount) / $totalStudents * 100, 1) : 0,
+            'late_students'   => $lateStudents,
+            'present_classes' => $presentClasses,
+            'tanggal'         => $today->translatedFormat('l, d F Y'),
         ];
     }
 
@@ -202,6 +212,18 @@ class AiStudentAnalysisService
 
             case 'pedagogic':
             default:
+                if (stripos($promptType, 'kehadiran') !== false || stripos($promptType, 'presensi') !== false || stripos($promptType, 'absen') !== false || (isset($ctx['query']) && (stripos($ctx['query'], 'kehadiran') !== false || stripos($ctx['query'], 'presensi') !== false))) {
+                    $activeClasses = !empty($ctx['present_classes']) ? implode(', ', array_keys($ctx['present_classes'])) : 'Belum ada rombel';
+                    return "📊 **ANALISIS REAL-TIME TINGKAT KEHADIRAN SISWA HARI INI ({$ctx['tanggal']})**\n\n" .
+                           "• **Total Peserta Didik Aktif**: {$ctx['total_students']} siswa (28 Rombel)\n" .
+                           "• **Siswa Hadir Tepat Waktu**: {$ctx['present_count']} siswa\n" .
+                           "• **Siswa Terlambat**: {$ctx['late_count']} siswa\n" .
+                           "• **Izin Keluar Kampus (Gate Pass)**: {$ctx['gatepass_count']} siswa\n" .
+                           "• **Rasio Kehadiran Efektif**: **{$ctx['attendance_rate']}%**\n" .
+                           "• **Rombel yang Sudah Scan**: {$activeClasses}\n\n" .
+                           "**Catatan Analisis**: " . ($ctx['present_count'] > 0 ? "Presensi gerbang hari ini telah mulai terekam di sistem." : "Belum ada rekaman presensi masuk gerbang untuk hari ini.") . " Tim piket gerbang disarankan terus memantau arus kedatangan siswa.";
+                }
+
                 return "💡 **REKOMENDASI PENDEKATAN DISIPLIN POSITIF RAMAH ANAK**\n\n1. **Apresiasi Murid Tepat Waktu**: Berikan apresiasi karakter bagi siswa yang konsisten hadir sebelum 06:45 WIB.\n2. **Identifikasi Akar Masalah Keterlambatan**: Pisahkan antara faktor kemalasan dengan faktor eksternal (jarak tempuh, hujan, antar jemput adik).\n3. **Pendekatan Restitusi**: Bimbing siswa memahami pentingnya waktu tanpa rasa malu atau hukuman fisik di depan teman-temannya.";
         }
     }
@@ -214,6 +236,7 @@ class AiStudentAnalysisService
         $apiKey = self::getActiveApiKey();
         $model = self::getActiveModel();
         $ctx = self::getSchoolContextData();
+        $ctx['query'] = $userPrompt;
 
         // Jika API Key belum dikonfigurasi, gunakan mesin rule-based cerdas
         if (empty($apiKey)) {
@@ -221,11 +244,15 @@ class AiStudentAnalysisService
         }
 
         try {
-            $systemInstruction = "Anda adalah Asisten Pedagogik & Analisis Kesiswaan AI Resmi untuk UPTD SDN Kebonagung Kota Pasuruan (Jawa Timur). Nada bicara Anda empatik, profesional, ramah pendidik, dan menjunjung tinggi prinsip Disiplin Positif Sekolah Ramah Anak. Konteks sekolah saat ini: Tanggal {$ctx['tanggal']}, Total siswa {$ctx['total_students']}, Tingkat kehadiran {$ctx['attendance_rate']}%, Siswa terlambat {$ctx['late_count']}. Berikan respon ringkas maksimal 3-4 paragraf yang langsung dapat dipraktikkan oleh Kepala Sekolah dan Guru.";
+            $presentSummary = $ctx['present_count'] > 0
+                ? "Tercatat {$ctx['present_count']} siswa telah hadir hari ini (termasuk kelas: " . implode(', ', array_slice(array_keys($ctx['present_classes'] ?? []), 0, 5)) . ")."
+                : "Belum ada rekaman siswa yang hadir hari ini.";
+
+            $systemInstruction = "Anda adalah Asisten Pedagogik & Analisis Kesiswaan AI Resmi untuk UPTD SDN Kebonagung Kota Pasuruan (Jawa Timur). Nada bicara Anda empatik, profesional, ramah pendidik, dan menjunjung tinggi prinsip Disiplin Positif Sekolah Ramah Anak. Konteks sekolah saat ini: Tanggal {$ctx['tanggal']}, Total siswa aktif {$ctx['total_students']}, Siswa hadir {$ctx['present_count']}, Tingkat kehadiran {$ctx['attendance_rate']}%, Siswa terlambat {$ctx['late_count']}. {$presentSummary} Jawablah pertanyaan pengguna dengan mengacu pada data real-time tersebut secara cerdas, ringkas maksimal 3-4 paragraf yang langsung dapat dipraktikkan oleh Kepala Sekolah dan Guru.";
 
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json',
-            ])->timeout(8)->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}", [
+            ])->timeout(25)->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}", [
                 'contents' => [
                     [
                         'role'  => 'user',
