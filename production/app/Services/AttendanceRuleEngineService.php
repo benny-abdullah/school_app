@@ -124,14 +124,20 @@ class AttendanceRuleEngineService
         // -------------------------------------------------------------
         if ($activeMode === 'masuk') {
             if ($attendance->exists && !empty($attendance->checkin_time)) {
+                $recipientEmail = $student->guardian_email ?: $student->parentUser?->email;
                 return [
-                    'success'    => true,
-                    'type'       => 'already_checked_in',
-                    'sound'      => 'info_chime',
-                    'message'    => "Siswa {$student->name} SUDAH TERCATAT HADIR sebelumnya pukul {$attendance->checkin_time}.",
-                    'student'    => $student,
-                    'attendance' => $attendance,
-                    'time'       => $currentTime,
+                    'success'      => true,
+                    'type'         => 'already_checked_in',
+                    'sound'        => 'info_chime',
+                    'message'      => "Siswa {$student->name} SUDAH TERCATAT HADIR sebelumnya pukul {$attendance->checkin_time}.",
+                    'email_sent'   => false,
+                    'already'      => true,
+                    'email_target' => $recipientEmail,
+                    'student'      => $student,
+                    'attendance'   => $attendance,
+                    'status_label' => $attendance->status ?? 'Sudah Hadir',
+                    'status_color' => ($attendance->status === 'Hadir') ? 'emerald' : 'amber',
+                    'time'         => $currentTime,
                 ];
             }
 
@@ -174,6 +180,9 @@ class AttendanceRuleEngineService
             // Kirim Notifikasi Email Asinkronus ke Wali Murid (Non-blocking Queue)
             self::dispatchAttendanceEmail($attendance, $student, 'masuk');
 
+            $recipientEmail = $student->guardian_email ?: $student->parentUser?->email;
+            $hasValidEmail = !empty($recipientEmail) && filter_var($recipientEmail, FILTER_VALIDATE_EMAIL);
+
             // Catat log aktifitas
             ActivityLog::record(
                 'SCAN_GATE_IN',
@@ -188,6 +197,8 @@ class AttendanceRuleEngineService
                 'type'         => 'checkin_success',
                 'sound'        => $sound,
                 'message'      => "Presensi masuk berhasil dicatat: {$student->name} ({$statusLabel})",
+                'email_sent'   => (bool)$hasValidEmail,
+                'email_target' => $recipientEmail,
                 'student'      => $student,
                 'attendance'   => $attendance,
                 'status_label' => $statusLabel,
@@ -222,11 +233,16 @@ class AttendanceRuleEngineService
                 $operator
             );
 
+            $recipientEmail = $student->guardian_email ?: $student->parentUser?->email;
+            $hasValidEmail = !empty($recipientEmail) && filter_var($recipientEmail, FILTER_VALIDATE_EMAIL);
+
             return [
                 'success'      => true,
                 'type'         => 'gatepass_success',
                 'sound'        => 'chime_pass',
                 'message'      => "Digital Gate Pass Diterbitkan: {$student->name} diizinkan keluar sekolah.",
+                'email_sent'   => (bool)$hasValidEmail,
+                'email_target' => $recipientEmail,
                 'student'      => $student,
                 'attendance'   => $attendance,
                 'status_label' => 'Gate Pass Aktif',
@@ -261,11 +277,16 @@ class AttendanceRuleEngineService
                 $operator
             );
 
+            $recipientEmail = $student->guardian_email ?: $student->parentUser?->email;
+            $hasValidEmail = !empty($recipientEmail) && filter_var($recipientEmail, FILTER_VALIDATE_EMAIL);
+
             return [
                 'success'      => true,
                 'type'         => 'checkout_success',
                 'sound'        => 'chime_bye',
                 'message'      => "Presensi pulang berhasil: {$student->name} tercatat check-out pukul {$currentTime}.",
+                'email_sent'   => (bool)$hasValidEmail,
+                'email_target' => $recipientEmail,
                 'student'      => $student,
                 'attendance'   => $attendance,
                 'status_label' => 'Pulang Sekolah',

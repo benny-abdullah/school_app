@@ -316,6 +316,52 @@
                     </div>
                 </template>
 
+                <!-- Status Notifikasi Email Real-Time -->
+                <template x-if="lastResult && lastResult.email_sent">
+                    <div class="mt-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2.5 text-xs">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-base shadow-2xs">
+                            <i class="bi bi-envelope-check-fill"></i>
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-extrabold text-emerald-950 flex items-center gap-1.5">
+                                <span>Presensi Berhasil & Email Terkirim Real-Time!</span>
+                                <span class="text-[9px] bg-emerald-200 text-emerald-800 px-1.5 py-0.2 rounded font-bold uppercase tracking-wider">Terkirim</span>
+                            </div>
+                            <div class="text-[11px] text-emerald-700 truncate font-mono mt-0.5">
+                                Notifikasi terkirim ke: <strong class="text-emerald-900" x-text="lastResult.email_target"></strong>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Status Jika Siswa Sudah Hadir Sebelumnya -->
+                <template x-if="lastResult && lastResult.already">
+                    <div class="mt-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-2.5 text-xs">
+                        <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-base shadow-2xs">
+                            <i class="bi bi-shield-check"></i>
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-bold text-amber-950">
+                                Siswa Sudah Hadir (Data Tidak Diduplikasi)
+                            </div>
+                            <div class="text-[11px] text-amber-700 mt-0.5">
+                                Email notifikasi kehadiran telah dikirimkan saat tap masuk pertama kali.
+                                <template x-if="lastResult.email_target">
+                                    <span class="block font-mono text-[10px] text-amber-900 mt-0.5 font-semibold" x-text="'Alamat Wali: ' + lastResult.email_target"></span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Status Jika Siswa Belum Ada Email -->
+                <template x-if="lastResult && lastResult.success && !lastResult.already && !lastResult.email_sent">
+                    <div class="mt-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 flex items-center gap-2 text-xs">
+                        <i class="bi bi-envelope-dash text-slate-400 text-base shrink-0"></i>
+                        <span class="text-[11px]">Presensi tercatat, namun email wali murid belum didaftarkan di Master Data Siswa.</span>
+                    </div>
+                </template>
+
                 <!-- Standby Placeholder -->
                 <template x-if="!lastResult">
                     <div class="py-10 text-center text-slate-400">
