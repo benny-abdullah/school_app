@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\Auth;
 class GuideController extends Controller
 {
     /**
-     * Tampilkan Modul Buku Panduan Pengoperasian & SOP Lengkap (Semua Role)
+     * Tampilkan Manual Book Pengoperasian Per Role (Hanya Role Sendiri)
      */
     public function index(Request $request)
     {
         $user = Auth::user();
-        
-        // Tentukan role default aktif sesuai login pengguna
-        $defaultTab = match (true) {
+
+        // Tentukan role secara ketat dari user login, abaikan parameter ?tab=
+        $activeTab = match (true) {
             $user->isAdmin() => 'kepsek',
             $user->isOperator() => 'operator',
             $user->isGuru() => 'guru',
@@ -25,14 +25,13 @@ class GuideController extends Controller
             default => 'kepsek',
         };
 
-        $activeTab = $request->get('tab', $defaultTab);
         $search = trim($request->get('search', ''));
 
         ActivityLog::record(
             'VIEW_GUIDE',
             'Buku Panduan & SOP',
-            "Pengguna {$user->name} mengakses Buku Panduan Pengoperasian (Tab: {$activeTab})",
-            ['tab' => $activeTab, 'search' => $search],
+            "Pengguna {$user->name} mengakses Manual Book Pengoperasian (Role: {$activeTab})",
+            ['role' => $activeTab, 'search' => $search],
             $user
         );
 
@@ -41,11 +40,19 @@ class GuideController extends Controller
 
     /**
      * Ekspor Dokumen Resmi SOP STAR-KIDS ke Format PDF Kop Surat Sekolah
+     * (Hanya role pengguna yang login yang boleh diekspor)
      */
     public function exportPdf(Request $request)
     {
         $user = Auth::user();
-        $targetRole = $request->get('role', 'all');
+
+        $targetRole = match (true) {
+            $user->isAdmin() => 'kepsek',
+            $user->isOperator() => 'operator',
+            $user->isGuru() => 'guru',
+            $user->isOrangTua() => 'ortu',
+            default => 'kepsek',
+        };
 
         ActivityLog::record(
             'EXPORT_GUIDE_PDF',

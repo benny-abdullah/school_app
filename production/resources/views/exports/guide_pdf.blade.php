@@ -1,15 +1,26 @@
 @extends('exports.layout_pdf')
 
-@section('title', 'Dokumen Standar Operasional Prosedur (SOP) STAR-KIDS - UPTD SDN Kebonagung')
-@section('doc_title', 'STANDAR OPERASIONAL PROSEDUR (SOP) SISTEM INFORMASI STAR-KIDS')
+@section('title', 'Dokumen Standar Operasional Prosedur (SOP) & Manual Book STAR-KIDS - ' . strtoupper($targetRole))
+@section('doc_title')
+    STANDAR OPERASIONAL PROSEDUR (SOP) &amp; MANUAL BOOK
+    @if($targetRole === 'kepsek')
+        - PERAN KEPALA SEKOLAH (SUPER ADMIN)
+    @elseif($targetRole === 'operator')
+        - PERAN OPERATOR SEKOLAH &amp; TATA USAHA (TU)
+    @elseif($targetRole === 'guru')
+        - PERAN DEWAN GURU &amp; WALI KELAS
+    @elseif($targetRole === 'ortu')
+        - PERAN ORANG TUA / WALI MURID
+    @endif
+@endsection
 @section('doc_subtitle')
-    Pedoman Tata Cara Pengoperasian Terpadu Seluruh Modul Berbasis Peran &bull; UPTD SDN Kebonagung Kota Pasuruan &bull; Dokumen v1.0
+    Pedoman Resmi Tata Cara Pengoperasian Modul, Langkah Kerja Bertahap &amp; Panduan Isian Form &bull; UPTD SDN Kebonagung Kota Pasuruan &bull; Dokumen v1.0
 @endsection
 
 @section('content')
 <style>
     .role-section {
-        margin-bottom: 16px;
+        margin-bottom: 14px;
         page-break-inside: avoid;
     }
     .role-header {
@@ -17,7 +28,7 @@
         color: #ffffff;
         padding: 5px 10px;
         font-weight: bold;
-        font-size: 9.5pt;
+        font-size: 9pt;
         border-radius: 4px;
         margin-bottom: 8px;
     }
@@ -51,160 +62,396 @@
     .sop-steps li {
         margin-bottom: 2px;
     }
+    .form-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 7pt;
+        margin-top: 4px;
+    }
+    .form-table th {
+        background-color: #f1f5f9;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        padding: 3px 5px;
+        font-weight: bold;
+        text-align: left;
+    }
+    .form-table td {
+        border: 1px solid #cbd5e1;
+        padding: 3px 5px;
+        vertical-align: top;
+    }
 </style>
 
 <!-- Informasi Ringkasan Dokumen -->
-<table style="width: 100%; margin-bottom: 12px; border-collapse: collapse; font-size: 7.5pt; background-color: #f8fafc; border: 1px solid #cbd5e1;">
+<table style="width: 100%; margin-bottom: 10px; border-collapse: collapse; font-size: 7.5pt; background-color: #f8fafc; border: 1px solid #cbd5e1;">
     <tr>
-        <td style="padding: 6px 10px; width: 25%; font-weight: bold; border-right: 1px solid #e2e8f0;">Nama Sistem:</td>
-        <td style="padding: 6px 10px; width: 75%;">STAR-KIDS (Sistem Tata Tertib & Apresiasi Karakter Digital SDN Kebonagung)</td>
+        <td style="padding: 5px 8px; width: 22%; font-weight: bold; border-right: 1px solid #e2e8f0;">Nama Sistem:</td>
+        <td style="padding: 5px 8px; width: 78%;">STAR-KIDS (Sistem Tata Tertib &amp; Apresiasi Karakter Digital SDN Kebonagung)</td>
     </tr>
     <tr>
-        <td style="padding: 6px 10px; font-weight: bold; border-right: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0;">Prinsip Kepatuhan:</td>
-        <td style="padding: 6px 10px; border-top: 1px solid #e2e8f0;">ISO/IEC 27001:2022 (Keamanan Informasi & Backup 3-2-1), UU PDP No. 27/2022 (Data Masking), ISO 25010 (Keandalan < 50ms)</td>
+        <td style="padding: 5px 8px; font-weight: bold; border-right: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0;">Peran Pengguna:</td>
+        <td style="padding: 5px 8px; border-top: 1px solid #e2e8f0; font-weight: bold; color: #0f172a;">
+            @if($targetRole === 'kepsek')
+                KEPALA SEKOLAH (SUPER ADMIN) - ID Pengguna: {{ $user->username }} ({{ $user->name }})
+            @elseif($targetRole === 'operator')
+                OPERATOR SEKOLAH &amp; TATA USAHA (TU) - ID Pengguna: {{ $user->username }} ({{ $user->name }})
+            @elseif($targetRole === 'guru')
+                DEWAN GURU &amp; WALI KELAS - ID Pengguna: {{ $user->username }} ({{ $user->name }})
+            @elseif($targetRole === 'ortu')
+                ORANG TUA / WALI MURID - Akun Siswa: {{ $user->username }} ({{ $user->name }})
+            @endif
+        </td>
     </tr>
     <tr>
-        <td style="padding: 6px 10px; font-weight: bold; border-right: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0;">Target Pengguna:</td>
-        <td style="padding: 6px 10px; border-top: 1px solid #e2e8f0;">Kepala Sekolah, Operator Sekolah / TU, Guru & Wali Kelas, serta Orang Tua / Wali Murid</td>
+        <td style="padding: 5px 8px; font-weight: bold; border-right: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0;">Prinsip Kepatuhan:</td>
+        <td style="padding: 5px 8px; border-top: 1px solid #e2e8f0;">ISO/IEC 27001:2022 (A.8.13 Backup 3-2-1 &amp; A.8.15 Audit Logging), UU PDP No. 27/2022 (Data Masking), ISO 25010 (Latensi &lt; 50ms)</td>
     </tr>
 </table>
 
-<!-- BAGIAN 1: PERAN KEPALA SEKOLAH -->
+{{-- ========================================================================= --}}
+{{-- BAGIAN 1: PERAN KEPALA SEKOLAH                                            --}}
+{{-- ========================================================================= --}}
+@if($targetRole === 'kepsek')
 <div class="role-section">
-    <div class="role-header">1. PERAN KEPALA SEKOLAH (SUPER ADMIN)</div>
+    <div class="role-header">PANDUAN OPERASIONAL: KEPALA SEKOLAH (SUPER ADMIN)</div>
     
     <div class="module-box">
-        <div class="module-title">1.1 Dasbor Eksekutif & Analisis AI Kesiswaan (/admin/dashboard & /ai-analytics)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Monitoring strategis kehadiran 791 siswa, identifikasi dini keterlambatan, dan perumusan draf tindakan korektif AI.</div>
+        <div class="module-title">1.1 Dasbor Eksekutif &amp; Monitoring Presensi Realtime (/admin/dashboard)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Monitoring agregat kehadiran 791 siswa di 28 rombel belajar secara langsung untuk pengambilan keputusan strategis.</div>
         <ol class="sop-steps">
-            <li>Buka menu Dasbor Eksekutif untuk memantau metrik agregat: Tepat Waktu, Terlambat (T-0 s/d T-3), Izin/Sakit, dan Tingkat Kehadiran %.</li>
-            <li>Akses menu Analisis AI Kesiswaan untuk melihat rekomendasi pembinaan siswa yang sering terlambat atau memiliki poin pelanggaran tinggi.</li>
-            <li>Gunakan fitur "Buat WA" untuk menerbitkan pesan santun otomatis ke orang tua murid atau fitur "Draf SP" jika telah memenuhi kriteria surat peringatan.</li>
+            <li>Buka Dasbor Eksekutif untuk memantau metrik utama: Hadir Tepat Waktu, Terlambat (T-0 s/d T-3), Izin/Sakit, dan % Kehadiran Total.</li>
+            <li>Periksa tabel Rekap 28 Rombel guna mendeteksi kelas binaan dengan tren keterlambatan tertinggi hari ini.</li>
+            <li>Klik nama siswa pada daftar keterlambatan hari ini untuk meninjau histori kehadiran dan kontak wali.</li>
         </ol>
     </div>
 
     <div class="module-box">
-        <div class="module-title">1.2 Verifikasi & Pengesahan Jurnal E-Kinerja Guru/Pegawai (/admin/performances/verification)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Pengesahan tunggal laporan aktivitas kedinasan 40 GTK berbasis bukti foto selfie WebRTC / galeri.</div>
+        <div class="module-title">1.2 Analisis AI Kesiswaan &amp; Copilot Pedagogis Gemini (/ai-analytics)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Menganalisis risiko pedagogis keterlambatan berulang dan menghasilkan draf komunikasi ramah anak.</div>
         <ol class="sop-steps">
-            <li>Buka menu Verifikasi Kinerja GTK pada antarmuka admin.</li>
-            <li>Periksa rincian: nama guru, kategori kegiatan dinas, durasi menit, serta klik foto bukti kegiatan untuk verifikasi keaslian.</li>
-            <li>Klik tombol "Setujui" untuk pengesahan resmi, atau "Tolak" dengan menyertakan catatan alasan revisi kepada guru.</li>
+            <li>Akses menu Analisis AI Kesiswaan untuk meninjau siswa yang terdeteksi berulang kali terlambat hari ini.</li>
+            <li>Gunakan fitur "Buat WA" untuk menerbitkan draf pesan santun otomatis ke orang tua murid berbasis pendekatan disiplin positif Kemendikbudristek.</li>
+            <li>Pilih "Draf SP" jika siswa telah memenuhi batas akumulasi pelanggaran tata tertib sekolah.</li>
+        </ol>
+        <table class="form-table">
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Field Form</th>
+                    <th style="width: 15%;">Tipe Input</th>
+                    <th style="width: 20%;">Validasi</th>
+                    <th style="width: 40%;">Petunjuk &amp; Dampak Sistem</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Pesan Konsultasi</td>
+                    <td>Textarea</td>
+                    <td>Wajib, Maks. 1000 kar.</td>
+                    <td>Ketikkan pertanyaan pedagogis seputar penanganan disiplin siswa.</td>
+                </tr>
+                <tr>
+                    <td>Model AI</td>
+                    <td>Dropdown</td>
+                    <td>Default Flash</td>
+                    <td>Pilih Gemini 2.5 Flash untuk respons latensi rendah.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="module-box">
+        <div class="module-title">1.3 Verifikasi Tunggal Jurnal E-Kinerja GTK (/admin/performances/verification)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Validasi laporan kedinasan 40 GTK dengan bukti foto selfie WebRTC autentik dan durasi kerja riil.</div>
+        <ol class="sop-steps">
+            <li>Buka Verifikasi Kinerja GTK. Klik thumbnail foto bukti kegiatan untuk memeriksa foto ukuran penuh.</li>
+            <li>Klik tombol hijau "Setujui" jika kegiatan valid, atau tombol merah "Tolak" disertai catatan instruksi perbaikan.</li>
+            <li>Gunakan fitur Bulk Approval (centang massal) untuk pengesahan efisien di akhir pekan dinas.</li>
+        </ol>
+        <table class="form-table">
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Field Form</th>
+                    <th style="width: 15%;">Tipe Input</th>
+                    <th style="width: 20%;">Validasi</th>
+                    <th style="width: 40%;">Petunjuk &amp; Dampak Sistem</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Catatan Penolakan</td>
+                    <td>Textarea</td>
+                    <td>Wajib jika tolak (Min. 5 kar.)</td>
+                    <td>Tuliskan poin koreksi yang harus diperbaiki oleh guru pelapor.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="module-box">
+        <div class="module-title">1.4 Pengesahan Pelanggaran Disiplin Siswa &amp; Penerbitan SP (/violations)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Validasi pemotongan poin tatib (modal 100 poin) dan penerbitan Surat Peringatan berkop resmi.</div>
+        <ol class="sop-steps">
+            <li>Filter status "Menunggu Approval Kepsek", periksa barang bukti kejadian yang dilaporkan guru.</li>
+            <li>Klik "Setujui" agar saldo poin disiplin siswa berkurang otomatis di buku saku digital anak.</li>
+            <li>Klik "Cetak SP (PDF)" untuk mencetak dokumen panggilan resmi bertanda tangan Kepala Sekolah.</li>
         </ol>
     </div>
 
     <div class="module-box">
-        <div class="module-title">1.3 Pengesahan Pelanggaran Tatib & Prestasi Siswa (/violations & /merits)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Pengesahan pemotongan saldo poin disiplin atau pemberian bintang karakter pada raport siswa.</div>
+        <div class="module-title">1.5 Pusat Pengaduan Rahasia (Whistleblower &amp; Anti-Bullying) (/admin/complaints)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Investigasi tertutup terhadap aduan sensitif orang tua murid dengan jaminan perlindungan anonimitas.</div>
         <ol class="sop-steps">
-            <li>Buka menu Pelanggaran Tatib atau Prestasi Siswa, filter status "Menunggu Approval Kepsek".</li>
-            <li>Validasi laporan kejadian dari guru/petugas, periksa foto barang bukti atau piagam prestasi.</li>
-            <li>Klik "Setujui" agar saldo poin disiplin (100 poin) berkurang atau bintang prestasi resmi bertambah.</li>
+            <li>Buka Pengaduan Sekolah, baca kronologi fakta dan periksa lampiran bukti.</li>
+            <li>Pilih Status (Diproses / Selesai / Ditolak) dan isi catatan respon tertulis resmi Kepala Sekolah.</li>
+            <li>Simpan perubahan agar pelapor menerima tanggapan secara privat tanpa diketahui pihak luar.</li>
         </ol>
     </div>
 
     <div class="module-box">
-        <div class="module-title">1.4 Manajemen Backup Snapshot 3-2-1 & Disaster Recovery (/admin/backups)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Menjamin ketahanan dan ketersediaan data sesuai ISO 27001 Klausul A.8.13.</div>
+        <div class="module-title">1.6 Manajemen Snapshot Backup 3-2-1 &amp; Disaster Recovery (/admin/backups)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Menjamin ketahanan dan integritas basis data sesuai standar ISO/IEC 27001:2022 Klausul A.8.13.</div>
         <ol class="sop-steps">
-            <li>Buka menu Backup & Recovery. Klik "Buat Snapshot Cadangan" untuk memicu dump MySQL terkompresi .sql.gz dengan checksum SHA-256.</li>
-            <li>Unduh berkas fisik secara berkala untuk disimpan pada media penyimpanan terpisah (kaidah 3-2-1).</li>
-            <li>Jika terjadi kerusakan basis data, lakukan pemulihan 1-klik dengan mengetikkan konfirmasi persis: PULIHKAN-SEKARANG.</li>
+            <li>Klik "Buat Snapshot Cadangan" untuk dump terenkripsi .sql.gz seluruh 26 tabel database dengan hash SHA-256.</li>
+            <li>Unduh salinan berkas fisik ke media eksternal (prinsip 3-2-1).</li>
+            <li>Pemulihan Bencana: Pada baris snapshot valid, klik Restore dan ketikkan konfirmasi: <strong>PULIHKAN-SEKARANG</strong>.</li>
         </ol>
     </div>
 </div>
+@endif
 
-<!-- BAGIAN 2: PERAN OPERATOR SEKOLAH & TU -->
+{{-- ========================================================================= --}}
+{{-- BAGIAN 2: PERAN OPERATOR SEKOLAH & TU                                     --}}
+{{-- ========================================================================= --}}
+@if($targetRole === 'operator')
 <div class="role-section">
-    <div class="role-header">2. PERAN OPERATOR SEKOLAH & TATA USAHA (TU)</div>
+    <div class="role-header">PANDUAN OPERASIONAL: OPERATOR SEKOLAH &amp; TATA USAHA (TU)</div>
     
     <div class="module-box">
         <div class="module-title">2.1 Terminal Meja Scanner Gerbang 3-Mode (/scanner)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Pemindaian cepat kedatangan siswa di pos gerbang sekolah dengan latensi respons < 50ms per anak.</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Pencatatan presensi kilat kedatangan &amp; kepulangan siswa di gerbang (latensi &lt; 50ms) dan notifikasi email realtime.</div>
         <ol class="sop-steps">
-            <li><strong>Mode Barcode USB:</strong> Pilih tab "Barcode USB". Arahkan barcode gun ke barcode kartu siswa. Sistem langsung mencatat waktu realtime tanpa klik mouse.</li>
-            <li><strong>Mode Kamera HP / WebRTC:</strong> Pilih tab "Kamera HP", klik "Buka Kamera". Arahkan kartu ke bingkai pemindai kamera depan/belakang.</li>
-            <li><strong>Mode Input Manual:</strong> Pilih tab "Input Manual", ketik minimal 2 huruf nama/NISN siswa yang tertinggal kartunya, lalu klik nama siswa. Waktu realtime langsung tercatat.</li>
-            <li><strong>Penerbitan Digital Gate Pass:</strong> Klik tab "Gate Pass (Izin)" di bagian atas sebelum memindai jika siswa diberi izin keluar kampus di jam KBM.</li>
+            <li><strong>Barcode USB:</strong> Arahkan barcode gun ke barcode kartu siswa. Sistem mencatat realtime tanpa klik mouse.</li>
+            <li><strong>Kamera HP / WebRTC:</strong> Buka Kamera, arahkan kartu ke bingkai merah (25 FPS optik scanner).</li>
+            <li><strong>Input Manual:</strong> Ketik 2 huruf nama atau nomor NISN siswa yang tertinggal kartu, lalu pilih nama siswa.</li>
+            <li><strong>Gate Pass:</strong> Aktifkan tab Mode Gate Pass sebelum memindai jika siswa izin keluar lingkungan kampus saat KBM.</li>
         </ol>
     </div>
 
     <div class="module-box">
-        <div class="module-title">2.2 Manajemen Siswa & Cetak Kartu Pelajar Standar CR-80 (/operator/students)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Pengelolaan 791 biodata siswa dan pencetakan kartu fisik siap potong ukuran 85.60 x 53.98 mm.</div>
+        <div class="module-title">2.2 Master Data Siswa &amp; Mutasi Rombel (/operator/students)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Pengelolaan 791 biodata siswa Dapodik, mutasi rombel, dan email wali untuk notifikasi presensi.</div>
         <ol class="sop-steps">
-            <li>Buka Master Direktori Siswa. Gunakan filter rombel untuk mencari siswa.</li>
-            <li>Klik "Tambah Siswa Baru" untuk input siswa pindahan atau "Edit" untuk memperbarui kontak wali murid.</li>
-            <li>Untuk cetak kartu 1 kelas sekaligus, pilih rombel lalu klik tombol biru "Cetak Kartu (CR-80)". Format cetak disusun rapi 4 kartu per lembar kertas A4.</li>
+            <li>Gunakan fitur pencarian atau filter rombel untuk mencari dan mengedit data peserta didik.</li>
+            <li>Pastikan field <em>Email Notifikasi Presensi</em> terisi benar agar orang tua menerima bukti scan gerbang.</li>
+            <li>Ekspor data ke format Excel / PDF untuk sinkronisasi pelaporan Dapodik berkala.</li>
+        </ol>
+        <table class="form-table">
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Field Form</th>
+                    <th style="width: 15%;">Tipe Input</th>
+                    <th style="width: 20%;">Validasi</th>
+                    <th style="width: 40%;">Petunjuk &amp; Dampak Sistem</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>NISN</td>
+                    <td>Text</td>
+                    <td>Wajib, 10 Digit Angka</td>
+                    <td>ID unik siswa Dapodik, barcode kartu, dan username login ortu.</td>
+                </tr>
+                <tr>
+                    <td>Email Wali Murid</td>
+                    <td>Email</td>
+                    <td>Wajib, Format Valid</td>
+                    <td>Alamat email penerima laporan notifikasi kehadiran realtime.</td>
+                </tr>
+                <tr>
+                    <td>Rombel Kelas</td>
+                    <td>Dropdown</td>
+                    <td>Wajib 28 Rombel</td>
+                    <td>Menentukan penugasan guru wali kelas pembina.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="module-box">
+        <div class="module-title">2.3 Generator &amp; Cetak Kartu Pelajar ISO CR-80 (/cards)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Mencetak kartu fisik standar ISO (85.60 x 53.98 mm) berteknologi Barcode 1D &amp; QR Code keaslian.</div>
+        <ol class="sop-steps">
+            <li>Pilih filter rombel (misal Kelas 1A), lalu klik "Cetak Massal (Bulk Print)". Format tersusun presisi 4 kartu per A4.</li>
+            <li>Gunakan kertas foto tebal / PVC inkjet, pilih skala 100% pada dialog cetak browser, lalu potong dan laminating.</li>
         </ol>
     </div>
 
     <div class="module-box">
-        <div class="module-title">2.3 Rekapitulasi Presensi & Ekspor Laporan Kedinasan (/operator/attendances)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Rekap kehadiran harian dan bulanan dengan ekspor dokumen resmi bertanda tangan Kepala Sekolah.</div>
+        <div class="module-title">2.4 Rekapitulasi Presensi &amp; Ekspor Berita Acara (/attendances)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Rekap presensi harian/bulanan dengan ekspor dokumen resmi bertanda tangan Kepala Sekolah.</div>
         <ol class="sop-steps">
-            <li>Buka menu Rekapitulasi Presensi. Pilih filter tanggal, rombel, atau status kehadiran.</li>
-            <li>Klik "Unduh PDF" untuk laporan resmi kop surat atau "Unduh Excel" untuk sinkronisasi rekapan bulanan.</li>
+            <li>Tentukan filter tanggal, rombel, atau status kehadiran.</li>
+            <li>Klik "Unduh PDF" untuk cetak format kop surat resmi atau "Unduh Excel" untuk sinkronisasi rekapan bulanan.</li>
         </ol>
     </div>
 </div>
+@endif
 
-<!-- BAGIAN 3: PERAN GURU & WALI KELAS -->
+{{-- ========================================================================= --}}
+{{-- BAGIAN 3: PERAN DEWAN GURU & WALI KELAS                                   --}}
+{{-- ========================================================================= --}}
+@if($targetRole === 'guru')
 <div class="role-section">
-    <div class="role-header">3. PERAN GURU & WALI KELAS</div>
+    <div class="role-header">PANDUAN OPERASIONAL: DEWAN GURU &amp; WALI KELAS</div>
     
     <div class="module-box">
-        <div class="module-title">3.1 Pelaporan Jurnal E-Kinerja Harian & Kamera Selfie (/performances/create)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Melaporkan kegiatan kedinasan harian guru sesuai tupoksi untuk diverifikasi Kepala Sekolah.</div>
+        <div class="module-title">3.1 Dasbor Guru &amp; Monitoring Rombel Asuhan (/guru/dashboard)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Memantau kehadiran anak asuh di rombel binaan secara seketika saat jam masuk sekolah.</div>
         <ol class="sop-steps">
-            <li>Buka menu Jurnal Kinerja Saya, lalu klik "+ Tambah Laporan Aktivitas".</li>
-            <li>Pilih kategori kegiatan kedinasan (Mengajar, RPP, Ekskul, Piket, KKG), jam mulai dan selesai (durasi menit dihitung otomatis).</li>
-            <li>Tulis uraian capaian hasil, lalu klik "Buka Kamera Selfie" untuk mengambil foto langsung di tempat atau unggah foto galeri.</li>
-            <li>Klik "Kirim Laporan Kinerja" untuk diteruskan ke Kepala Sekolah.</li>
+            <li>Buka Dasbor Guru untuk memeriksa daftar siswa yang hadir, terlambat, dan belum tiba di pos gerbang sekolah.</li>
+            <li>Gunakan tombol kontak cepat WhatsApp wali murid pada siswa yang belum hadir untuk konfirmasi keberadaan ananda.</li>
+            <li>Ekspor daftar presensi harian kelas binaan ke format PDF / Excel.</li>
         </ol>
     </div>
 
     <div class="module-box">
-        <div class="module-title">3.2 Verifikasi Pengajuan Izin / Sakit Murid Rombel Binaan (/guru/permissions)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Memvalidasi surat izin masuk dari orang tua murid agar presensi anak tidak alpa sepihak.</div>
+        <div class="module-title">3.2 Pelaporan Jurnal E-Kinerja Harian GTK (/performances/create)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Mencatat aktivitas tupoksi mengajar dan dinas dilengkapi bukti foto selfie WebRTC autentik.</div>
         <ol class="sop-steps">
-            <li>Buka menu Verifikasi Izin Siswa. Periksa surat izin yang diajukan orang tua dan bukti surat dokter.</li>
-            <li>Klik "Setujui" agar status kehadiran murid di rombel binaan otomatis menjadi Izin atau Sakit.</li>
+            <li>Pilih Kategori Kegiatan (Mengajar, Modul Ajar/RPP, Ekskul, Piket), masukkan Jam Mulai dan Jam Selesai.</li>
+            <li>Tulis judul kegiatan dan uraian capaian hasil secara jelas dan ringkas.</li>
+            <li>Klik "Buka Kamera Selfie" untuk mengambil foto langsung di lokasi dinas, lalu klik "Kirim Laporan Kinerja".</li>
+        </ol>
+        <table class="form-table">
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Field Form</th>
+                    <th style="width: 15%;">Tipe Input</th>
+                    <th style="width: 20%;">Validasi</th>
+                    <th style="width: 40%;">Petunjuk &amp; Dampak Sistem</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Kategori Kegiatan</td>
+                    <td>Dropdown</td>
+                    <td>Wajib Dipilih</td>
+                    <td>Pilih jenis tupoksi kedinasan yang dilaporkan.</td>
+                </tr>
+                <tr>
+                    <td>Jam Mulai / Selesai</td>
+                    <td>Time (HH:MM)</td>
+                    <td>Wajib Diisi</td>
+                    <td>Durasi menit kerja dihitung secara otomatis oleh sistem.</td>
+                </tr>
+                <tr>
+                    <td>Foto Bukti Selfie</td>
+                    <td>WebRTC / File</td>
+                    <td>Wajib (Maks. 3 MB)</td>
+                    <td>Ambil selfie dari kamera perangkat laptop/HP untuk mencegah manipulasi.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="module-box">
+        <div class="module-title">3.3 Verifikasi Permohonan Izin / Sakit Murid Rombel (/guru/pengajuan-izin)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Menyetujui atau menolak permohonan izin/sakit murid asuh agar tidak tercatat alpa sepihak.</div>
+        <ol class="sop-steps">
+            <li>Buka Verifikasi Izin Siswa, periksa rentang tanggal, alasan, dan klik lampiran foto surat dokter/wali.</li>
+            <li>Klik "Setujui" agar status presensi siswa di kelas otomatis berubah menjadi Sakit (S) atau Izin (I).</li>
+        </ol>
+    </div>
+
+    <div class="module-box">
+        <div class="module-title">3.4 Pencatatan Pelanggaran Disiplin &amp; Prestasi Siswa (/violations &amp; /merits)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Pembinaan karakter seimbang melalui pencatatan pelanggaran tatib dan apresiasi keunggulan siswa.</div>
+        <ol class="sop-steps">
+            <li>Pilih nama siswa rombel, pilih jenis aturan tata tertib (poin terisi otomatis) atau kategori prestasi.</li>
+            <li>Uraikan kronologi insiden atau capaian kejuaraan, unggah bukti foto jika ada, lalu simpan usulan.</li>
         </ol>
     </div>
 </div>
+@endif
 
-<!-- BAGIAN 4: PERAN ORANG TUA / WALI MURID -->
+{{-- ========================================================================= --}}
+{{-- BAGIAN 4: PERAN ORANG TUA / WALI MURID                                     --}}
+{{-- ========================================================================= --}}
+@if($targetRole === 'ortu')
 <div class="role-section">
-    <div class="role-header">4. PERAN ORANG TUA / WALI MURID</div>
+    <div class="role-header">PANDUAN OPERASIONAL: ORANG TUA / WALI MURID</div>
     
     <div class="module-box">
-        <div class="module-title">4.1 Dasbor Pemantauan Gerbang Realtime (/ortu/dashboard)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Memantau jam ketibaan dan kepulangan anak di sekolah secara real-time.</div>
+        <div class="module-title">4.1 Dasbor Pemantauan Real-Time Ananda (/ortu/dashboard)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Kepastian jam kedatangan anak di pos gerbang sekolah dan notifikasi email bukti kehadiran resmi.</div>
         <ol class="sop-steps">
-            <li>Login ke portal STAR-KIDS menggunakan Username = NISN dan Password = NISN.</li>
-            <li>Dasbor langsung menampilkan kepastian anak telah tiba di sekolah beserta jam scan gerbang (contoh: 06:45:12 WIB).</li>
-            <li>Orang tua dapat memantau saldo poin kedisiplinan dan bintang prestasi yang diraih ananda.</li>
+            <li>Dasbor langsung menampilkan kepastian ananda telah tiba di sekolah beserta jam scan gerbang (contoh: 06:45:12 WIB).</li>
+            <li>Setiap ananda memindai kartu presensi di gerbang pos sekolah (masuk atau pulang), bukti kehadiran otomatis terkirim ke email orang tua.</li>
+            <li>Orang tua dapat memantau saldo buku saku disiplin (modal 100 poin) dan akumulasi bintang apresiasi anak.</li>
         </ol>
     </div>
 
     <div class="module-box">
-        <div class="module-title">4.2 Pembaruan Pas Foto Anak & Pengajuan Izin Online (/ortu/child/profile & /ortu/permissions)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Hak privasi pembaruan foto mandiri (UU PDP) dan pengajuan izin tanpa surat fisik.</div>
+        <div class="module-title">4.2 Pembaruan Pas Foto Resmi Anak Mandiri - UU PDP (/ortu/profil-anak)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Hak privasi orang tua memperbarui foto resmi anak di kartu pelajar digital secara mandiri.</div>
         <ol class="sop-steps">
-            <li>Untuk ganti foto kartu pelajar, buka Biodata & Profil Anak, klik ikon kamera pada foto, lalu unggah pas foto berseragam rapi (maks. 2 MB).</li>
-            <li>Untuk izin tidak masuk, buka menu Pengajuan Izin -> Tambah Pengajuan. Isi tanggal, alasan, dan lampirkan foto surat dokter/tulisan tangan.</li>
+            <li>Buka Profil Anak, arahkan kursor / sentuh foto ananda, lalu klik ikon kamera.</li>
+            <li>Pilih pas foto rapi berseragam sekolah dengan latar polos dari memori HP (maksimal 2 MB), lalu klik "Simpan Pas Foto".</li>
+            <li>Tampilan kartu pelajar digital ananda akan langsung terbarukan seketika di seluruh sistem.</li>
         </ol>
     </div>
 
     <div class="module-box">
-        <div class="module-title">4.3 Kanal Pengaduan Aman & Anti-Bullying (/ortu/complaints)</div>
-        <div class="module-desc"><strong>Tujuan:</strong> Menyampaikan aspirasi, kendala sarana, atau laporan perundungan langsung ke Kepala Sekolah secara rahasia/anonim.</div>
+        <div class="module-title">4.3 Formulir Pengajuan Izin &amp; Sakit Online Mandiri (/ortu/pengajuan-izin/tambah)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Memberitahukan ketidakhadiran ananda saat sakit atau keperluan keluarga tanpa titip surat fisik.</div>
         <ol class="sop-steps">
-            <li>Buka menu Kanal Pengaduan Aman, klik "+ Kirim Aduan".</li>
-            <li>Tulis judul dan kronologi kejadian, centang opsi "Kirim Secara Anonim" jika menginginkan kerahasiaan identitas, lalu kirim.</li>
-            <li>Tanggapan resmi dari Kepala Sekolah dapat dipantau langsung pada menu ini.</li>
+            <li>Pilih kategori: Sakit atau Izin Urusan Keluarga, tentukan rentang tanggal izin, dan tuliskan alasan singkat.</li>
+            <li>Unggah foto surat dokter klinik/puskesmas atau foto surat izin tulisan tangan bertanda tangan wali.</li>
+            <li>Klik "Kirim Permohonan". Wali Kelas akan langsung menerima notifikasi dan memverifikasi surat izin ananda.</li>
+        </ol>
+        <table class="form-table">
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Field Form</th>
+                    <th style="width: 15%;">Tipe Input</th>
+                    <th style="width: 20%;">Validasi</th>
+                    <th style="width: 40%;">Petunjuk &amp; Dampak Sistem</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Kategori Izin</td>
+                    <td>Dropdown</td>
+                    <td>Wajib Dipilih</td>
+                    <td>Pilih: Sakit atau Izin Urusan Keluarga.</td>
+                </tr>
+                <tr>
+                    <td>Rentang Tanggal</td>
+                    <td>Date</td>
+                    <td>Wajib Diisi</td>
+                    <td>Tanggal mulai dan tanggal selesai ketidakhadiran.</td>
+                </tr>
+                <tr>
+                    <td>Foto Surat Bukti</td>
+                    <td>File Upload</td>
+                    <td>Wajib (Maks. 3 MB)</td>
+                    <td>Unggah foto surat dokter atau surat izin bertanda tangan orang tua.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="module-box">
+        <div class="module-title">4.4 Kanal Pengaduan Aman &amp; Anti-Bullying (/ortu/pengaduan/tambah)</div>
+        <div class="module-desc"><strong>Tujuan:</strong> Saluran rahasia menyampaikan laporan kendala sarana atau indikasi perundungan langsung ke Kepala Sekolah.</div>
+        <ol class="sop-steps">
+            <li>Isi judul masalah, pilih kategori topik, dan uraikan kronologi kejadian secara objektif dan santun.</li>
+            <li>Centang opsi <em>"Kirim Sebagai Pengaduan Anonim"</em> jika menghendaki identitas nama keluarga disembunyikan.</li>
+            <li>Klik "Kirim Pengaduan". Tanggapan resmi Kepala Sekolah dapat dipantau langsung secara privat di menu ini.</li>
         </ol>
     </div>
 </div>
+@endif
+
 @endsection
