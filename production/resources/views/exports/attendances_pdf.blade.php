@@ -68,17 +68,4 @@
         @endforelse
     </tbody>
 </table>
-
-<table style="width: 100%; margin-top: 25px; border: none; font-size: 8.5pt;">
-    <tr>
-        <td style="width: 65%; border: none;"></td>
-        <td style="width: 35%; text-align: center; border: none;">
-            Pasuruan, {{ \Carbon\Carbon::parse($selectedDate)->translatedFormat('d F Y') }}<br>
-            <strong>Kepala Sekolah UPTD SDN Kebonagung</strong>
-            <br><br><br><br>
-            <strong><u>WAHYU AGUNG SETIYAWAN, S.Pd.</u></strong><br>
-            NIP. 198708222019031004
-        </td>
-    </tr>
-</table>
 @endsection

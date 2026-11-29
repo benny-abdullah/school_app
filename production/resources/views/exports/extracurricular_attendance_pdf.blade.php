@@ -67,7 +67,9 @@
         @endforelse
     </tbody>
 </table>
+@endsection
 
+@section('signature')
 <table style="width: 100%; margin-top: 30px; border: none; font-size: 9pt;">
     <tr>
         <td style="width: 50%; border: none; text-align: center;">
@@ -79,8 +81,8 @@
         <td style="width: 50%; border: none; text-align: center;">
             <p style="margin-bottom: 2px;">Pasuruan, {{ \Carbon\Carbon::now('Asia/Jakarta')->translatedFormat('d F Y') }}</p>
             <p style="font-weight: bold; margin-bottom: 50px;">Kepala Sekolah UPTD SDN Kebonagung,</p>
-            <p style="font-weight: bold; text-decoration: underline; margin-bottom: 2px;">WAHYU AGUNG SETIYAWAN, S.Pd.</p>
-            <p style="font-size: 8pt; color: #64748b;">NIP. 198708222019031004</p>
+            <p style="font-weight: bold; text-decoration: underline; margin-bottom: 2px;">{{ $kepsek?->name ?? 'WAHYU AGUNG SETIYAWAN, S.Pd.' }}</p>
+            <p style="font-size: 8pt; color: #64748b;">NIP. {{ $kepsek?->nip_nuptk ?? '198708222019031004' }}</p>
         </td>
     </tr>
 </table>

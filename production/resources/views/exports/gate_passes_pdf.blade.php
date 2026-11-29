@@ -68,16 +68,4 @@
         @endforelse
     </tbody>
 </table>
-
-<table style="width: 100%; margin-top: 25px; border: none;">
-    <tr>
-        <td style="width: 60%; border: none;"></td>
-        <td style="width: 40%; border: none; text-align: center; font-size: 9pt;">
-            Kota Pasuruan, {{ \Carbon\Carbon::now('Asia/Jakarta')->translatedFormat('d F Y') }}<br>
-            Kepala UPTD SDN Kebonagung,<br><br><br><br>
-            <strong><u>{{ $kepsek['nama'] ?? 'WAHYU AGUNG SETIYAWAN, S.Pd.' }}</u></strong><br>
-            NIP. {{ $kepsek['nip'] ?? '198708222019031004' }}
-        </td>
-    </tr>
-</table>
 @endsection

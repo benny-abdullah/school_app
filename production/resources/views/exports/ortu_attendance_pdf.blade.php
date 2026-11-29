@@ -64,7 +64,9 @@
         @endforelse
     </tbody>
 </table>
+@endsection
 
+@section('signature')
 <div style="margin-top: 25px; width: 100%;">
     <table style="width: 100%; border: none;">
         <tr>
