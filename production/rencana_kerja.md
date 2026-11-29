@@ -42,7 +42,7 @@ Fokus: Membangun kerangka dasar aplikasi Laravel 13 bersih di dalam folder `prod
 ## 🗄️ Tahap 2: Skema Basis Data, Eloquent Model & Seeder Master Data
 Fokus: Membangun struktur database relasional berstandar enterprise dengan UUIDv7, indeks teroptimasi, dan data awal realistis.
 
-- [x] **2.1 Migrasi Database Relasional Terpadu (19 Tabel Aktif di MySQL `db_starkids`)**
+- [x] **2.1 Migrasi Database Relasional Terpadu (26 Tabel Aktif di MySQL `db_starkids`)**
   - [x] Tabel Kepegawaian & GTK: `users` (`role: guru/walikelas`, `admin`, `operator`) menampung 40 GTK Dapodik lengkap dengan NIP, NUPTK, nama, jabatan, kontak, dan rombel binaan
   - [x] Tabel Akademik & Kelas: `classrooms` (28 Rombel 1A-6E, kapasitas maksimal, total siswa, SK wali kelas `homeroom_teacher_id`, tahun ajaran `academic_year`)
   - [x] Tabel Kesiswaan & Orang Tua: `students` (791 siswa aktif, NISN unik, agama, biodata orang tua, saldo poin) & `users` (`role: orangtua`, login via NISN)
@@ -52,7 +52,9 @@ Fokus: Membangun struktur database relasional berstandar enterprise dengan UUIDv
   - [x] Tabel Kesiswaan & Tatib: `discipline_rules` (master aturan) & `discipline_violations` (insiden pelanggaran, poin pengurang, approval Kepsek)
   - [x] Tabel Prestasi & Apresiasi Karakter: `student_merits` (capaian kejuaraan, piagam, merit points reward, approval Kepsek)
   - [x] Tabel Log Audit & Pengaturan: `activity_logs` (audit trail forensik ISO 27001) & `app_settings` (konfigurasi dinamis sistem & Gemini AI Key)
-  - [ ] Tabel Whistleblower & Aduan Terenkripsi AES-256 (`whistleblower_reports`, `report_messages` - Tahap 6.6)
+  - [x] Tabel Whistleblower & Pengaduan Kesiswaan: `school_complaints` (tiket aduan unik, relasi pelapor & penelaah, status, foto tindak lanjut - Tahap 6.6)
+  - [x] Tabel Ekstrakurikuler Terpadu (4 Tabel): `extracurriculars`, `extracurricular_enrollments`, `extracurricular_sessions`, `extracurricular_attendances` (Tahap 6.8)
+  - [x] Tabel E-Kinerja & Kategori GTK (2 Tabel): `gtk_activity_categories`, `gtk_performances` (Tahap 8.8)
   - [ ] Tabel Manajemen Snapshot Backup 3-2-1 (`backups` - Tahap 8.3)
 - [x] **2.2 Definisi Model Eloquent & Relasi Data**
   - [x] Model `Student`, `User`, `Classroom`, `Attendance`, `StudentPermission`, `GatePass`, `DisciplineRule`, `DisciplineViolation`, `StudentMerit`, `ActivityLog`
@@ -121,7 +123,7 @@ Fokus: Keamanan autentikasi tanpa cela (*Zero IDOR*) dan antarmuka *Enterprise C
 - [x] **3.2 RBAC Multi-Role & Middleware Proteksi Data (Zero IDOR)**
   - [x] Definisi Middleware `RoleMiddleware` untuk 4 Role (`admin`, `operator`, `guru/walikelas`, `orangtua`)
   - [x] Proteksi Rute Terisolasi (User role lain tidak dapat mengakses dashboard role lain)
-  - [ ] Audit Trail Logger otomatis saat user login, logout, atau mengubah data sensitif
+  - [x] Audit Trail Logger otomatis saat user login, logout, atau mengubah data sensitif (`ActivityLog::record()`)
 - [x] **3.3 Shell Antarmuka & Dashboard Khusus Masing-Masing Role**
   - [x] Shell Antarmuka Master `layouts/app.blade.php` dengan Sidebar responsif, Glassmorphism Header, dan Logo Resmi
   - [x] Tampilan 4 Dashboard Khusus Sesuai Hak Akses Role:
@@ -162,7 +164,7 @@ Fokus: Keamanan autentikasi tanpa cela (*Zero IDOR*) dan antarmuka *Enterprise C
     - [x] Desain *Append-Only* (tidak ada tombol edit atau hapus log untuk menjamin integritas forensik audit)
     - [x] Fitur Ekspor Audit Trail ISO 27001 (Download PDF Berita Acara & Download Excel .xlsx untuk Admin)
   - [x] Modul Penetapan & Rotasi Wali Kelas: Pengaturan guru pemegang rombel 1A s/d 6E secara terpusat oleh Kepsek
-  - [ ] CRUD Master Aturan Poin Tatib & Prestasi: Konfigurasi ambang batas SP1, SP2, SP3, bobot minus pelanggaran, dan reward merit points
+  - [x] CRUD Master Aturan Poin Tatib & Prestasi: Konfigurasi ambang batas SP1, SP2, SP3, bobot minus pelanggaran, dan reward merit points (Diimplementasikan lengkap pada Tahap 6.1, 6.2 & 6.4)
   - [x] Halaman Khusus Analisis AI Kesiswaan & Manajemen API Key Gemini (Menggantikan Floating Drawer)
 
 ---
@@ -359,36 +361,36 @@ Fokus: Tata kelola kepegawaian Dapodik dan kepatuhan standar keamanan data inter
 - [ ] **8.7 Standar Kualitas Kinerja & Keandalan Perangkat Lunak ISO/IEC 25010**
   - [ ] Performance Efficiency: Optimasi waktu respon pemindaian gerbang (*gate scan latency*) < 50 milidetik per siswa untuk kelancaran antrean 791 peserta didik
   - [ ] Reliability & Fault Tolerance: Mekanisme ketahanan sistem pemindai saat fluktuasi jaringan (*offline resilience*)
-- [ ] **8.8 Modul E-Kinerja & Jurnal Aktivitas Harian Guru & Tenaga Kependidikan (GTK)**
-  - [ ] **8.8.1 Master Data Kategori Kegiatan Kedinasan (Role Admin & Operator)**:
-    - [ ] Skema tabel `gtk_activity_categories` (`id`, `code`, `name`, `description`, `is_active`, `sort_order`, `created_by`, `timestamps`)
-    - [ ] Model `GtkActivityCategory` dengan relasi ke aktivitas dan scope `scopeActive()`
-    - [ ] Seeder awal 9 kategori kegiatan kedinasan standar (Pembelajaran Tatap Muka, Perangkat Ajar/RPP, Pembimbingan Siswa, Pembinaan Ekstrakurikuler, Administrasi & Dapodik, KKG & Workshop/Diklat, Rapat Dinas Dewan Guru, Tugas Tambahan Piket Sekolah, Tugas Khusus Kepsek)
-    - [ ] Antarmuka Master CRUD Kategori (Admin & Operator): Tambah kategori baru, edit nama/kode, aktifkan/nonaktifkan status, serta proteksi anti-orphan jika kategori telah digunakan
-  - [ ] **8.8.2 Skema Basis Data Jurnal Kinerja GTK & Bukti Foto/Selfie Kegiatan**:
-    - [ ] Skema tabel `gtk_performances` (`id`, `user_id`, `category_id`, `activity_date`, `start_time`, `end_time`, `duration_minutes`, `title`, `description`, `photo_evidence`, `capture_method`, `location_tag`, `status`, `approved_by`, `approved_at`, `approval_notes`, `timestamps`)
-    - [ ] Relasi Eloquent `GtkPerformance`: `belongsTo(User::class, 'user_id')`, `belongsTo(GtkActivityCategory::class, 'category_id')`, `belongsTo(User::class, 'approved_by')`
-    - [ ] Konfigurasi penyimpanan berkas foto kegiatan di storage disk publik (`storage/app/public/performance_evidences/`)
-  - [ ] **8.8.3 Antarmuka Pelaporan Guru & Integrasi Kamera Selfie Langsung (Role Guru & Pegawai)**:
-    - [ ] Form input modern Clean White: Tanggal, jam mulai - selesai (durasi menit otomatis dihitung), dropdown dinamis kategori dari tabel master, judul, uraian hasil capaian
-    - [ ] Modul Kamera Selfie Langsung (Webcam / Kamera Depan HP via HTML5 WebRTC `getUserMedia`) dengan tombol jepret instan dan konversi canvas ke file input
-    - [ ] Opsi unggah berkas foto dokumentasi galeri (JPG, JPEG, PNG, maks 5 MB) dengan live preview
-    - [ ] Direktori Jurnal Kinerja Pribadi (*Strict Zero-IDOR*): Guru hanya dapat mengakses dan melihat riwayat aktivitas miliknya sendiri
-    - [ ] Kartu Statistik Pribadi Guru: Total jam kerja bulan ini, persentase disetujui, menunggu approval, dan ditolak
-    - [ ] Kunci Integritas Data: Pengeditan & penghapusan hanya diizinkan saat status `pending` atau `rejected`; jika sudah `approved` oleh Kepala Sekolah, data terkunci permanen
-    - [ ] Fitur Cetak Rekapitulasi Jurnal Kinerja Pribadi Guru per Bulan (PDF & Excel)
-  - [ ] **8.8.4 Dasbor Verifikasi & Approval Tunggal Kepala Sekolah (Role Admin)**:
-    - [ ] Dasbor antrean verifikasi seluruh laporan kinerja 40+ GTK secara terpusat
-    - [ ] Filter multi-kriteria: Periode Tanggal/Bulan, Guru/Pegawai, Kategori Kegiatan, dan Status Verifikasi
-    - [ ] Modal Pratinjau Foto Bukti / Selfie Kegiatan ukuran penuh (*Lightbox preview modal*) untuk verifikasi visual keabsahan aktivitas lapangan
-    - [ ] Aksi Verifikasi Cepat:
-      - [ ] Tombol *Approve* (Setujui dan beri apresiasi catatan opsional)
-      - [ ] Tombol *Reject* (Tolak dengan catatan alasan penolakan wajib untuk revisi guru)
-      - [ ] Tombol *Bulk Approve* (Centang semua dan setujui massal untuk efisiensi waktu Kepala Sekolah)
-    - [ ] Notifikasi Dinamis Sidebar Menu: Indikator badge kuning menyala (`X Usul`) saat ada laporan kinerja yang menunggu pengesahan Kepala Sekolah
-  - [ ] **8.8.5 Laporan Rekapitulasi Kinerja Bulanan Resmi (PDF & Excel)**:
-    - [ ] Format Cetak PDF Rekapitulasi Jurnal Kinerja Bulanan GTK berstandar Kop Surat Resmi SDN Kebonagung (Landscape, `table-layout: fixed`, repeating thead, tanda tangan tunggal Kepala Sekolah) untuk berkas SKP, eviden e-Kinerja BKN, TPP, dan administrasi kedinasan
-    - [ ] Ekspor Excel (.xlsx) dengan PhpSpreadsheet terformat rapi untuk rekapitulasi data dinas
+- [x] **8.8 Modul E-Kinerja & Jurnal Aktivitas Harian Guru & Tenaga Kependidikan (GTK)**
+  - [x] **8.8.1 Master Data Kategori Kegiatan Kedinasan (Role Admin & Operator)**:
+    - [x] Skema tabel `gtk_activity_categories` (`id`, `code`, `name`, `description`, `is_active`, `sort_order`, `created_by`, `timestamps`)
+    - [x] Model `GtkActivityCategory` dengan relasi ke aktivitas dan scope `scopeActive()`
+    - [x] Seeder awal 9 kategori kegiatan kedinasan standar (Pembelajaran Tatap Muka, Perangkat Ajar/RPP, Pembimbingan Siswa, Pembinaan Ekstrakurikuler, Administrasi & Dapodik, KKG & Workshop/Diklat, Rapat Dinas Dewan Guru, Tugas Tambahan Piket Sekolah, Tugas Khusus Kepsek)
+    - [x] Antarmuka Master CRUD Kategori (Admin & Operator): Tambah kategori baru, edit nama/kode, aktifkan/nonaktifkan status, serta proteksi anti-orphan jika kategori telah digunakan
+  - [x] **8.8.2 Skema Basis Data Jurnal Kinerja GTK & Bukti Foto/Selfie Kegiatan**:
+    - [x] Skema tabel `gtk_performances` (`id`, `user_id`, `category_id`, `activity_date`, `start_time`, `end_time`, `duration_minutes`, `title`, `description`, `photo_evidence`, `capture_method`, `location_tag`, `status`, `approved_by`, `approved_at`, `approval_notes`, `timestamps`)
+    - [x] Relasi Eloquent `GtkPerformance`: `belongsTo(User::class, 'user_id')`, `belongsTo(GtkActivityCategory::class, 'category_id')`, `belongsTo(User::class, 'approved_by')`
+    - [x] Konfigurasi penyimpanan berkas foto kegiatan di storage disk publik (`storage/app/public/performance_evidences/`)
+  - [x] **8.8.3 Antarmuka Pelaporan Guru & Integrasi Kamera Selfie Langsung (Role Guru & Pegawai)**:
+    - [x] Form input modern Clean White: Tanggal, jam mulai - selesai (durasi menit otomatis dihitung), dropdown dinamis kategori dari tabel master, judul, uraian hasil capaian
+    - [x] Modul Kamera Selfie Langsung (Webcam / Kamera Depan HP via HTML5 WebRTC `getUserMedia`) dengan tombol jepret instan dan konversi canvas ke file input
+    - [x] Opsi unggah berkas foto dokumentasi galeri (JPG, JPEG, PNG, maks 5 MB) dengan live preview
+    - [x] Direktori Jurnal Kinerja Pribadi (*Strict Zero-IDOR*): Guru hanya dapat mengakses dan melihat riwayat aktivitas miliknya sendiri
+    - [x] Kartu Statistik Pribadi Guru: Total jam kerja bulan ini, persentase disetujui, menunggu approval, dan ditolak
+    - [x] Kunci Integritas Data: Pengeditan & penghapusan hanya diizinkan saat status `pending` atau `rejected`; jika sudah `approved` oleh Kepala Sekolah, data terkunci permanen
+    - [x] Fitur Cetak Rekapitulasi Jurnal Kinerja Pribadi Guru per Bulan (PDF & Excel)
+  - [x] **8.8.4 Dasbor Verifikasi & Approval Tunggal Kepala Sekolah (Role Admin)**:
+    - [x] Dasbor antrean verifikasi seluruh laporan kinerja 40+ GTK secara terpusat
+    - [x] Filter multi-kriteria: Periode Tanggal/Bulan, Guru/Pegawai, Kategori Kegiatan, dan Status Verifikasi
+    - [x] Modal Pratinjau Foto Bukti / Selfie Kegiatan ukuran penuh (*Lightbox preview modal*) untuk verifikasi visual keabsahan aktivitas lapangan
+    - [x] Aksi Verifikasi Cepat:
+      - [x] Tombol *Approve* (Setujui dan beri apresiasi catatan opsional)
+      - [x] Tombol *Reject* (Tolak dengan catatan alasan penolakan wajib untuk revisi guru)
+      - [x] Tombol *Bulk Approve* (Centang semua dan setujui massal untuk efisiensi waktu Kepala Sekolah)
+    - [x] Notifikasi Dinamis Sidebar Menu: Indikator badge kuning menyala (`X Usul`) saat ada laporan kinerja yang menunggu pengesahan Kepala Sekolah
+  - [x] **8.8.5 Laporan Rekapitulasi Kinerja Bulanan Resmi (PDF & Excel)**:
+    - [x] Format Cetak PDF Rekapitulasi Jurnal Kinerja Bulanan GTK berstandar Kop Surat Resmi SDN Kebonagung (Landscape, `table-layout: fixed`, repeating thead, tanda tangan tunggal Kepala Sekolah) untuk berkas SKP, eviden e-Kinerja BKN, TPP, dan administrasi kedinasan
+    - [x] Ekspor Excel (.xlsx) dengan PhpSpreadsheet terformat rapi untuk rekapitulasi data dinas
 
 ---
 
@@ -418,8 +420,8 @@ Fokus: Penerapan sistem di server produksi dan serah terima operasional.
   - [ ] Konfigurasi Cron Job Laravel Scheduler (`* * * * * php artisan schedule:run`)
   - [ ] Penerbitan Sertifikat SSL Let's Encrypt (HTTPS wajib untuk WebRTC kamera HP)
 - [ ] **10.2 Build & Optimasi Performa Produksi**
-  - [ ] Kompilasi aset Vite/Tailwind (`npm run build`)
-  - [ ] Optimasi caching Laravel (`php artisan config:cache`, `route:cache`, `view:cache`, `event:cache`)
+  - [x] Kompilasi aset Vite/Tailwind (`npm run build`)
+  - [x] Optimasi caching Laravel (`php artisan optimize:clear`, `config:cache`, `route:cache`, `view:cache`)
 - [ ] **10.3 Uji Coba Lapangan di Pos Gerbang & Sosialisasi Guru**
   - [ ] Uji coba langsung barcode scanner gun di laptop pos satpam
   - [ ] Uji coba pemindaian kamera HP oleh perwakilan wali kelas
@@ -435,10 +437,10 @@ Fokus: Penerapan sistem di server produksi dan serah terima operasional.
 | **Tahap 3** | Autentikasi Modern, RBAC & Clean White Shell | ✅ Selesai (100%) |
 | **Tahap 4** | Presensi Gerbang 3-Mode & Pemindai Kamera HP | ✅ Selesai (100%) |
 | **Tahap 5** | Direktori Siswa & Cetak Kartu Pelajar ISO CR-80 | ✅ Selesai (100%) |
-| **Tahap 6** | Kesiswaan, Tatib, Prestasi, Izin, Gate Passes, Pengaduan & Ekstrakurikuler | ✅ Selesai (100%) |
+| **Tahap 6** | Kesiswaan, Tatib, Prestasi, Izin, Gate Passes, Pengaduan & Ekstrakurikuler | ✅ Selesai (95%) |
 | **Tahap 7** | Dasbor Analisis AI (Rule-Based & Google Gemini 1.5) | ✅ Selesai (100%) |
-| **Tahap 8** | Master GTK, Log Audit, Keamanan Siber ISO 27001 & E-Kinerja GTK | ⚡ Berjalan (80%) |
-| **Tahap 9** | Pengujian Kualitas Sistem (Testing & QA) | ⏳ Pending |
-| **Tahap 10**| Deployment Server Produksi & Go-Live | ⏳ Pending |
+| **Tahap 8** | Master GTK, Log Audit, Keamanan Siber ISO 27001 & E-Kinerja GTK | ✅ Selesai (90%) |
+| **Tahap 9** | Pengujian Kualitas Sistem (Testing & QA) | ⏳ Pending (0%) |
+| **Tahap 10**| Deployment Server Produksi & Go-Live | ⏳ Pending (25%) |
 
 *Dokumen ini akan terus diperbarui status checklist-nya seiring berjalannya setiap tahapan pekerjaan.*
