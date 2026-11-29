@@ -23,6 +23,7 @@ class Student extends Model
         'guardian_name',
         'guardian_relation',
         'guardian_phone',
+        'guardian_email',
         'status',
         'point_balance',
         'photo',
@@ -115,6 +116,14 @@ class Student extends Model
     public function todayAttendance(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(Attendance::class)->whereDate('date', \Carbon\Carbon::today('Asia/Jakarta'));
+    }
+
+    /**
+     * Relasi ke Akun Pengguna Orang Tua Siswa
+     */
+    public function parentUser(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(User::class, 'nisn', 'nisn')->where('role', 'orangtua');
     }
 
     /**

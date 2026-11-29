@@ -188,13 +188,20 @@
                             </td>
                             <td>
                                 <div class="font-semibold text-slate-800">{{ $s->guardian_name ?? 'Belum terdata' }}</div>
-                                @if($s->guardian_phone)
-                                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $s->guardian_phone?->raw() ?? $s->guardian_phone) }}" target="_blank" class="text-[11px] text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-1 mt-0.5" title="Kirim WhatsApp (Data Masking ISO 27701)">
-                                        <i class="bi bi-whatsapp"></i> <span>{{ $s->guardian_phone }}</span>
-                                    </a>
-                                @else
-                                    <span class="text-[10px] text-slate-400">No WA belum diisi</span>
-                                @endif
+                                <div class="flex flex-col gap-0.5 mt-0.5">
+                                    @if($s->guardian_email)
+                                        <a href="mailto:{{ $s->guardian_email }}" class="text-[11px] text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1" title="Email Notifikasi Presensi">
+                                            <i class="bi bi-envelope-at-fill"></i> <span class="truncate max-w-[140px]">{{ $s->guardian_email }}</span>
+                                        </a>
+                                    @endif
+                                    @if($s->guardian_phone)
+                                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $s->guardian_phone?->raw() ?? $s->guardian_phone) }}" target="_blank" class="text-[11px] text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-1" title="Kirim WhatsApp (Data Masking ISO 27701)">
+                                            <i class="bi bi-whatsapp"></i> <span>{{ $s->guardian_phone }}</span>
+                                        </a>
+                                    @elseif(!$s->guardian_email)
+                                        <span class="text-[10px] text-slate-400">Kontak belum diisi</span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="text-center">
                                 <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-full {{ $s->point_balance >= 80 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }}">
@@ -234,6 +241,7 @@
                                             'address' => $s->address ?? 'Alamat belum diisi',
                                             'guardian_name' => $s->guardian_name ?? '-',
                                             'guardian_relation' => $s->guardian_relation ?? 'Orang Tua / Wali',
+                                            'guardian_email' => $s->guardian_email ?? '-',
                                             'guardian_phone' => $s->guardian_phone?->raw() ?? $s->guardian_phone ?? '-',
                                             'masked_guardian_phone' => (string) ($s->guardian_phone ?? '-'),
                                             'point_balance' => $s->point_balance,
@@ -362,11 +370,17 @@
                     </span>
                     <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Login: NISN</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs pt-1">
                     <div>
                         <span class="text-[10px] text-slate-500 block">Nama Wali:</span>
                         <span id="mGuardianName" class="font-bold text-slate-800 block">-</span>
                         <span id="mGuardianRelation" class="text-[10px] text-slate-500">Orang Tua</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-500 block">Email Notifikasi:</span>
+                        <div id="mGuardianEmailWrapper" class="mt-0.5">
+                            <span id="mGuardianEmail" class="font-bold text-slate-800">-</span>
+                        </div>
                     </div>
                     <div>
                         <span class="text-[10px] text-slate-500 block">Kontak WhatsApp:</span>
@@ -412,6 +426,14 @@ function showStudentDetail(data) {
     document.getElementById('mGuardianName').textContent = data.guardian_name;
     document.getElementById('mGuardianRelation').textContent = data.guardian_relation;
     document.getElementById('mStatusBadge').textContent = data.status;
+
+    // Email link
+    const emailWrapper = document.getElementById('mGuardianEmailWrapper');
+    if (data.guardian_email && data.guardian_email !== '-') {
+        emailWrapper.innerHTML = `<a href="mailto:${data.guardian_email}" class="text-xs text-rose-600 hover:text-rose-700 font-bold flex items-center gap-1" title="Email Notifikasi Presensi"><i class="bi bi-envelope-at-fill"></i> ${data.guardian_email}</a>`;
+    } else {
+        emailWrapper.innerHTML = `<span class="text-xs text-slate-400">Belum didaftarkan</span>`;
+    }
 
     // Contact link
     const phoneWrapper = document.getElementById('mGuardianPhoneWrapper');

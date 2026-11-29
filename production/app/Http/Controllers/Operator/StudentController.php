@@ -150,6 +150,7 @@ class StudentController extends Controller
             'guardian_name'     => 'nullable|string|max:100',
             'guardian_relation' => 'nullable|string|max:40',
             'guardian_phone'    => 'nullable|string|max:30',
+            'guardian_email'    => 'nullable|email|max:150',
             'status'            => 'required|in:active,graduated,moved,inactive',
             'photo'             => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ], [
@@ -225,6 +226,7 @@ class StudentController extends Controller
             'guardian_name'     => 'nullable|string|max:100',
             'guardian_relation' => 'nullable|string|max:40',
             'guardian_phone'    => 'nullable|string|max:30',
+            'guardian_email'    => 'nullable|email|max:150',
             'status'            => 'required|in:active,graduated,moved,inactive',
             'photo'             => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ], [
@@ -246,6 +248,13 @@ class StudentController extends Controller
         $isMutated = ($oldClassroomId !== $newClassroomId);
 
         $student->update($validated);
+
+        // Sinkronisasi otomatis alamat email ke akun login orang tua
+        if (isset($validated['guardian_email'])) {
+            \App\Models\User::where('nisn', $student->nisn)->where('role', 'orangtua')->update([
+                'email' => $validated['guardian_email'] ?: null
+            ]);
+        }
 
         // Jika terjadi mutasi rombel kelas, sinkronkan kedua rombel
         if ($isMutated) {

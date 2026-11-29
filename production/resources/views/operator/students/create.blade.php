@@ -202,7 +202,22 @@
                             <input type="text" id="guardian_phone" name="guardian_phone" value="{{ old('guardian_phone') }}" placeholder="Contoh: 081234567890"
                                 class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition">
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-1">Digunakan untuk kirim laporan tap presensi otomatis.</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Kontak komunikasi darurat orang tua.</p>
+                    </div>
+
+                    <!-- Email Notifikasi Wali Murid -->
+                    <div>
+                        <label for="guardian_email" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Alamat Email Wali Murid (Notifikasi Realtime)
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-rose-500 font-bold text-xs">
+                                <i class="bi bi-envelope-at-fill"></i>
+                            </span>
+                            <input type="email" id="guardian_email" name="guardian_email" value="{{ old('guardian_email') }}" placeholder="Contoh: orangtua@gmail.com"
+                                class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition">
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Surel otomatis rekapan presensi kedatangan & kepulangan ananda.</p>
                     </div>
 
                     <!-- Status -->

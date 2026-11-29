@@ -399,6 +399,16 @@
                         <span class="text-slate-500 text-[11px]">Kontak WhatsApp:</span>
                         <span class="font-mono font-bold text-emerald-700">{{ $student->guardian_phone ?? ($user->phone ?? 'Belum diisi') }}</span>
                     </div>
+                    <div class="flex items-center justify-between py-1 border-b border-slate-50">
+                        <span class="text-slate-500 text-[11px]">Email Notifikasi Presensi:</span>
+                        @if($student->guardian_email || $user->email)
+                            <span class="font-mono font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded text-[11px]">
+                                {{ $student->guardian_email ?? $user->email }}
+                            </span>
+                        @else
+                            <span class="text-slate-400 italic text-[11px]">Belum didaftarkan (Hubungi Operator)</span>
+                        @endif
+                    </div>
                     <div class="flex items-center justify-between py-1">
                         <span class="text-slate-500 text-[11px]">Username Login Portal:</span>
                         <span class="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded text-[11px]">{{ $user->username }}</span>

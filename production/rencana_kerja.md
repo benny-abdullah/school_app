@@ -408,9 +408,10 @@ Fokus: Memastikan keandalan, keamanan, dan kinerja sistem sebelum rilis.
   - [ ] Unit test `AttendanceRuleEngineService` (menguji semua skenario waktu masuk, terlambat, dan pulang)
   - [ ] Unit test `CheckoutJusticeService` (menguji keadilan siswa lupa tap pulang)
   - [ ] Feature test RBAC & Data Isolation (memastikan orang tua A tidak dapat melihat data siswa B)
+  - [x] Feature test notifikasi email otomatis presensi siswa ke wali murid (`SendAttendanceNotificationEmail` & `StudentAttendanceNotificationMail`)
 - [ ] **9.2 Stress Testing Simulasi Gerbang Pagi**
   - [ ] Pengujian konkurensi 500 pemindaian beruntun (target response time < 50ms per scan)
-  - [ ] Verifikasi antrean Redis WhatsApp API tidak mengalami bottle-neck
+  - [ ] Verifikasi antrean asinkronus notifikasi email presensi wali murid (Database / Redis Queue Worker) bebas bottle-neck pada jam sibuk gerbang (< 50ms respon)
 - [ ] **9.3 Pengujian Kompatibilitas Pemindai Kamera HP**
   - [ ] Uji coba akses kamera di Android Chrome & iOS Safari
   - [ ] Uji coba peralihan kamera depan/belakang dan senter

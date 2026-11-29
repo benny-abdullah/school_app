@@ -230,7 +230,7 @@
                     </div>
 
                     <!-- No WhatsApp -->
-                    <div class="sm:col-span-2">
+                    <div>
                         <label for="guardian_phone" class="block text-xs font-bold text-slate-700 mb-1.5">
                             No. WhatsApp Notifikasi Gerbang
                         </label>
@@ -240,6 +240,20 @@
                             </span>
                             <input type="text" id="guardian_phone" name="guardian_phone" value="{{ old('guardian_phone', $student->guardian_phone?->raw() ?? $student->guardian_phone) }}"
                                 class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition">
+                        </div>
+                    </div>
+
+                    <!-- Email Notifikasi Wali Murid -->
+                    <div>
+                        <label for="guardian_email" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Alamat Email Wali Murid (Notifikasi Realtime)
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-rose-500 font-bold text-xs">
+                                <i class="bi bi-envelope-at-fill"></i>
+                            </span>
+                            <input type="email" id="guardian_email" name="guardian_email" value="{{ old('guardian_email', $student->guardian_email) }}" placeholder="Contoh: orangtua@gmail.com"
+                                class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition">
                         </div>
                     </div>
                 </div>

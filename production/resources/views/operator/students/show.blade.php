@@ -183,6 +183,19 @@
                     </dd>
                 </div>
                 <div class="py-2.5 flex justify-between">
+                    <dt class="text-slate-500 font-medium">Email Notifikasi Presensi</dt>
+                    <dd class="text-right">
+                        @if($student->guardian_email)
+                            <a href="mailto:{{ $student->guardian_email }}" 
+                                class="inline-flex items-center gap-1 font-mono font-bold text-rose-600 hover:text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">
+                                <i class="bi bi-envelope-at-fill"></i> {{ $student->guardian_email }}
+                            </a>
+                        @else
+                            <span class="text-slate-400 italic">Belum didaftarkan</span>
+                        @endif
+                    </dd>
+                </div>
+                <div class="py-2.5 flex justify-between">
                     <dt class="text-slate-500 font-medium">Akun Login Portal Wali Murid</dt>
                     <dd class="text-right">
                         <span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded font-mono text-[11px]">

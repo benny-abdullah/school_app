@@ -171,6 +171,9 @@ class AttendanceRuleEngineService
 
             $attendance->save();
 
+            // Kirim Notifikasi Email Asinkronus ke Wali Murid (Non-blocking Queue)
+            self::dispatchAttendanceEmail($attendance, $student, 'masuk');
+
             // Catat log aktifitas
             ActivityLog::record(
                 'SCAN_GATE_IN',
@@ -208,6 +211,9 @@ class AttendanceRuleEngineService
 
             $attendance->save();
 
+            // Kirim Notifikasi Email Asinkronus ke Wali Murid (Non-blocking Queue)
+            self::dispatchAttendanceEmail($attendance, $student, 'gatepass');
+
             ActivityLog::record(
                 'SCAN_GATE_PASS',
                 'Presensi Gerbang',
@@ -244,6 +250,9 @@ class AttendanceRuleEngineService
 
             $attendance->save();
 
+            // Kirim Notifikasi Email Asinkronus ke Wali Murid (Non-blocking Queue)
+            self::dispatchAttendanceEmail($attendance, $student, 'pulang');
+
             ActivityLog::record(
                 'SCAN_GATE_OUT',
                 'Presensi Gerbang',
@@ -272,5 +281,22 @@ class AttendanceRuleEngineService
             'message' => 'Mode waktu presensi tidak valid.',
             'student' => null,
         ];
+    }
+
+    /**
+     * Kirim Notifikasi Email Asinkronus ke Orang Tua Siswa (Fail-Safe & Non-Blocking)
+     */
+    protected static function dispatchAttendanceEmail(Attendance $attendance, Student $student, string $type = 'masuk'): void
+    {
+        try {
+            $recipientEmail = $student->guardian_email ?: $student->parentUser?->email;
+
+            if (!empty($recipientEmail) && filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
+                \App\Jobs\SendAttendanceNotificationEmail::dispatch($attendance, $student, $recipientEmail, $type);
+            }
+        } catch (\Throwable $e) {
+            // Fail-safe: kegagalan dispatch job antrean tidak boleh membatalkan presensi
+            report($e);
+        }
     }
 }

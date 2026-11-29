@@ -512,6 +512,10 @@ body {
   visibility: hidden !important;
 }
 
+#cameraReader div {
+  background-color: transparent !important;
+}
+
 #cameraReader canvas {
   display: none !important;
 }
