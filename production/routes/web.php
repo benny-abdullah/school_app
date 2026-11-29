@@ -81,6 +81,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/extracurricular-dashboard', [\App\Http\Controllers\ExtracurricularController::class, 'dashboardAdmin'])->name('admin.extracurriculars.dashboard');
         Route::post('admin/extracurricular-enrollments/{enrollment}/approve', [\App\Http\Controllers\ExtracurricularController::class, 'approveAdmin'])->name('extracurriculars.enrollments.approve');
         Route::post('admin/extracurricular-enrollments/{enrollment}/reject', [\App\Http\Controllers\ExtracurricularController::class, 'rejectAdmin'])->name('extracurriculars.enrollments.reject');
+
+        // Verifikasi & Pengesahan Kinerja GTK (Khusus Kepala Sekolah / Admin)
+        Route::get('/admin/performances/verification', [\App\Http\Controllers\GtkPerformanceController::class, 'adminVerification'])->name('admin.performances.verification');
+        Route::post('/admin/performances/{performance}/approve', [\App\Http\Controllers\GtkPerformanceController::class, 'approve'])->name('admin.performances.approve');
+        Route::post('/admin/performances/{performance}/reject', [\App\Http\Controllers\GtkPerformanceController::class, 'reject'])->name('admin.performances.reject');
+        Route::post('/admin/performances/bulk-approve', [\App\Http\Controllers\GtkPerformanceController::class, 'bulkApprove'])->name('admin.performances.bulk-approve');
     });
 
     // Modul Operasional & Kesiswaan (Operator & Supervisi Kepala Sekolah/Admin)
@@ -141,6 +147,10 @@ Route::middleware('auth')->group(function () {
         Route::post('operator/extracurricular-sessions/{session}/sheet-upload', [\App\Http\Controllers\ExtracurricularController::class, 'uploadAttendanceSheet'])->name('extracurriculars.sessions.sheet.upload');
         Route::get('operator/extracurricular-sessions/{session}/attendance-pdf', [\App\Http\Controllers\ExtracurricularController::class, 'exportAttendancePdf'])->name('extracurriculars.sessions.attendance.pdf');
         Route::get('operator/extracurriculars/{extracurricular}/blank-sheet-pdf', [\App\Http\Controllers\ExtracurricularController::class, 'printBlankSheet'])->name('extracurriculars.blank_sheet.pdf');
+
+        // Master Data Kategori Kegiatan Kedinasan GTK (Operator & Admin)
+        Route::patch('operator/performance-categories/{category}/toggle', [\App\Http\Controllers\GtkActivityCategoryController::class, 'toggle'])->name('performance-categories.toggle');
+        Route::resource('operator/performance-categories', \App\Http\Controllers\GtkActivityCategoryController::class)->names('performance-categories');
     });
 
     // Dashboard Guru & Wali Kelas
@@ -206,6 +216,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/gate-passes/{gatePass}', [\App\Http\Controllers\GatePassController::class, 'show'])->name('gate_passes.show');
         Route::post('/gate-passes/{gatePass}/depart', [\App\Http\Controllers\GatePassController::class, 'depart'])->name('gate_passes.depart');
         Route::post('/gate-passes/{gatePass}/cancel', [\App\Http\Controllers\GatePassController::class, 'cancel'])->name('gate_passes.cancel');
+
+        // Modul E-Kinerja & Jurnal Aktivitas Harian GTK
+        Route::get('/performances/export/pdf', [\App\Http\Controllers\GtkPerformanceController::class, 'exportPdf'])->name('performances.export.pdf');
+        Route::get('/performances/export/excel', [\App\Http\Controllers\GtkPerformanceController::class, 'exportExcel'])->name('performances.export.excel');
+        Route::resource('performances', \App\Http\Controllers\GtkPerformanceController::class);
     });
 
     // Dashboard Orang Tua Murid / Siswa & Profil Anak

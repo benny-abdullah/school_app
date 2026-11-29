@@ -277,6 +277,32 @@
                         <span class="ml-auto text-[10px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-bold">Live</span>
                     </a>
 
+                    <!-- Kelompok: E-Kinerja & Aktivitas GTK -->
+                    <div class="sidebar-heading px-3 pt-3 pb-1 flex items-center justify-between text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                        <span>E-Kinerja & Aktivitas GTK</span>
+                        <i class="bi bi-dash opacity-30 text-xs"></i>
+                    </div>
+                    <a href="{{ route('admin.performances.verification') }}" @click="if (window.innerWidth < 992) sidebarOpen = false" class="nav-link {{ request()->routeIs('admin.performances.*') ? 'active' : '' }}" title="Verifikasi & Pengesahan Kinerja GTK">
+                        <i class="bi bi-patch-check-fill text-base mr-3 text-rose-600"></i>
+                        <span class="sidebar-text">Verifikasi Kinerja GTK</span>
+                        @php $sidebarPendingPerf = \App\Models\GtkPerformance::where('status', 'pending')->count(); @endphp
+                        @if($sidebarPendingPerf > 0)
+                            <span class="ml-auto text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">{{ $sidebarPendingPerf }} Usul</span>
+                        @else
+                            <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Verif</span>
+                        @endif
+                    </a>
+                    <a href="{{ route('performances.index') }}" @click="if (window.innerWidth < 992) sidebarOpen = false" class="nav-link {{ request()->routeIs('performances.*') ? 'active' : '' }}" title="Jurnal Aktivitas & Kinerja Saya">
+                        <i class="bi bi-journal-bookmark-fill text-base mr-3 text-indigo-500"></i>
+                        <span class="sidebar-text">Jurnal Kinerja Saya</span>
+                        <span class="ml-auto text-[10px] bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full font-bold">Jurnal</span>
+                    </a>
+                    <a href="{{ route('performance-categories.index') }}" @click="if (window.innerWidth < 992) sidebarOpen = false" class="nav-link {{ request()->routeIs('performance-categories.*') ? 'active' : '' }}" title="Master Kategori Kegiatan Kedinasan">
+                        <i class="bi bi-tags-fill text-base mr-3 text-slate-400"></i>
+                        <span class="sidebar-text">Kategori Kinerja</span>
+                        <span class="ml-auto text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold">Master</span>
+                    </a>
+
                 @elseif(Auth::user()->isOperator())
                     <!-- ========================================================= -->
                     <!-- 2. ROLE OPERATOR SEKOLAH                                  -->
@@ -385,6 +411,22 @@
                         @endif
                     </a>
 
+                    <!-- Kelompok: E-Kinerja & Aktivitas GTK -->
+                    <div class="sidebar-heading px-3 pt-3 pb-1 flex items-center justify-between text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                        <span>E-Kinerja & Aktivitas GTK</span>
+                        <i class="bi bi-dash opacity-30 text-xs"></i>
+                    </div>
+                    <a href="{{ route('performances.index') }}" @click="if (window.innerWidth < 992) sidebarOpen = false" class="nav-link {{ request()->routeIs('performances.*') ? 'active' : '' }}" title="Jurnal Aktivitas & Kinerja Saya">
+                        <i class="bi bi-journal-bookmark-fill text-base mr-3 text-indigo-500"></i>
+                        <span class="sidebar-text">Jurnal Kinerja Saya</span>
+                        <span class="ml-auto text-[10px] bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full font-bold">Jurnal</span>
+                    </a>
+                    <a href="{{ route('performance-categories.index') }}" @click="if (window.innerWidth < 992) sidebarOpen = false" class="nav-link {{ request()->routeIs('performance-categories.*') ? 'active' : '' }}" title="Master Kategori Kegiatan Kedinasan">
+                        <i class="bi bi-tags-fill text-base mr-3 text-slate-400"></i>
+                        <span class="sidebar-text">Kategori Kinerja</span>
+                        <span class="ml-auto text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold">Master</span>
+                    </a>
+
                 @elseif(Auth::user()->isGuru())
                     <!-- ========================================================= -->
                     <!-- 3. ROLE GURU / WALI KELAS                                 -->
@@ -468,6 +510,17 @@
                         <i class="bi bi-door-open-fill text-base mr-3 text-rose-500"></i>
                         <span class="sidebar-text">Gate Pass (Izin Keluar)</span>
                         <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">Pass</span>
+                    </a>
+
+                    <!-- Kelompok: E-Kinerja & Tugas Kedinasan -->
+                    <div class="sidebar-heading px-3 pt-3 pb-1 flex items-center justify-between text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                        <span>E-Kinerja & Kedinasan</span>
+                        <i class="bi bi-dash opacity-30 text-xs"></i>
+                    </div>
+                    <a href="{{ route('performances.index') }}" @click="if (window.innerWidth < 992) sidebarOpen = false" class="nav-link {{ request()->routeIs('performances.*') ? 'active' : '' }}" title="Jurnal Aktivitas & Kinerja Saya">
+                        <i class="bi bi-journal-bookmark-fill text-base mr-3 text-rose-500"></i>
+                        <span class="sidebar-text">Jurnal Kinerja Saya</span>
+                        <span class="ml-auto text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">E-Kinerja</span>
                     </a>
 
                 @elseif(Auth::user()->isOrangTua())
