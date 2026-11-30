@@ -15,6 +15,7 @@ class AttendanceController extends Controller
 {
     /**
      * Tampilkan Direktori Rekapitulasi Presensi & Kehadiran Siswa
+     * Menampilkan seluruh siswa aktif sesuai filter (baik yang sudah scan maupun yang belum)
      * Akses: Role Admin (Kepala Sekolah) & Operator Sekolah
      */
     public function index(Request $request)
@@ -22,31 +23,46 @@ class AttendanceController extends Controller
         $selectedDate = $request->get('date', Carbon::today('Asia/Jakarta')->format('Y-m-d'));
         $selectedClassroom = $request->get('classroom_id', 'all');
         $selectedStatus = $request->get('status', 'all');
-        $search = $request->get('search');
+        $search = trim($request->get('search', ''));
 
-        $query = Attendance::with(['student.classroom', 'operator'])
-            ->whereDate('date', $selectedDate);
+        // Query basis: Seluruh siswa aktif, dimuat bersama kelas dan presensi pada tanggal terpilih
+        $query = Student::with([
+            'classroom',
+            'attendances' => function ($q) use ($selectedDate) {
+                $q->whereDate('date', $selectedDate)->with('operator');
+            }
+        ])->where('status', 'active');
 
+        // Filter Rombongan Belajar (Kelas)
         if ($selectedClassroom !== 'all') {
-            $query->whereHas('student', function ($q) use ($selectedClassroom) {
-                $q->where('classroom_id', $selectedClassroom);
-            });
+            $query->where('classroom_id', $selectedClassroom);
         }
 
-        if ($selectedStatus !== 'all') {
-            $query->where('status', $selectedStatus);
-        }
-
-        if ($search) {
+        // Filter Pencarian Nama / NISN
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('nisn', 'like', "%{$search}%")
-                  ->orWhereHas('student', function ($sq) use ($search) {
-                      $sq->where('name', 'like', "%{$search}%");
-                  });
+                  ->orWhere('name', 'like', "%{$search}%");
             });
         }
 
-        $attendances = $query->orderBy('updated_at', 'desc')->paginate(20)->withQueryString();
+        // Filter Status Kehadiran
+        if ($selectedStatus === 'Belum') {
+            // Hanya siswa yang BELUM presensi pada tanggal tersebut
+            $query->whereDoesntHave('attendances', function ($q) use ($selectedDate) {
+                $q->whereDate('date', $selectedDate);
+            });
+        } elseif ($selectedStatus !== 'all') {
+            // Siswa yang sudah memiliki status tertentu pada tanggal tersebut
+            $query->whereHas('attendances', function ($q) use ($selectedDate, $selectedStatus) {
+                $q->whereDate('date', $selectedDate)->where('status', $selectedStatus);
+            });
+        }
+
+        $students = $query->orderBy('classroom_id')
+            ->orderBy('name')
+            ->paginate(25)
+            ->withQueryString();
 
         // Hitung statistik kehadiran pada tanggal terpilih
         $classroomsQuery = Student::where('status', 'active');
@@ -87,7 +103,7 @@ class AttendanceController extends Controller
         $classrooms = Classroom::orderBy('grade_level')->orderBy('section')->get();
 
         return view('attendances.index', compact(
-            'attendances',
+            'students',
             'stats',
             'classrooms',
             'selectedDate',
@@ -149,28 +165,35 @@ class AttendanceController extends Controller
         $selectedDate = $request->get('date', Carbon::today('Asia/Jakarta')->format('Y-m-d'));
         $selectedClassroom = $request->get('classroom_id', 'all');
         $selectedStatus = $request->get('status', 'all');
-        $search = $request->get('search');
+        $search = trim($request->get('search', ''));
 
-        $query = Attendance::with(['student.classroom', 'operator'])->whereDate('date', $selectedDate);
+        $query = Student::with([
+            'classroom',
+            'attendances' => function ($q) use ($selectedDate) {
+                $q->whereDate('date', $selectedDate)->with('operator');
+            }
+        ])->where('status', 'active');
 
         if ($selectedClassroom !== 'all') {
-            $query->whereHas('student', function ($q) use ($selectedClassroom) {
-                $q->where('classroom_id', $selectedClassroom);
-            });
+            $query->where('classroom_id', $selectedClassroom);
         }
-        if ($selectedStatus !== 'all') {
-            $query->where('status', $selectedStatus);
-        }
-        if ($search) {
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('nisn', 'like', "%{$search}%")
-                  ->orWhereHas('student', function ($sq) use ($search) {
-                      $sq->where('name', 'like', "%{$search}%");
-                  });
+                  ->orWhere('name', 'like', "%{$search}%");
+            });
+        }
+        if ($selectedStatus === 'Belum') {
+            $query->whereDoesntHave('attendances', function ($q) use ($selectedDate) {
+                $q->whereDate('date', $selectedDate);
+            });
+        } elseif ($selectedStatus !== 'all') {
+            $query->whereHas('attendances', function ($q) use ($selectedDate, $selectedStatus) {
+                $q->whereDate('date', $selectedDate)->where('status', $selectedStatus);
             });
         }
 
-        $attendances = $query->orderBy('updated_at', 'desc')->get();
+        $students = $query->orderBy('classroom_id')->orderBy('name')->get();
         $classroom = $selectedClassroom !== 'all' ? Classroom::find($selectedClassroom) : null;
 
         $headers = [
@@ -187,18 +210,19 @@ class AttendanceController extends Controller
         ];
 
         $rows = [];
-        foreach ($attendances as $idx => $att) {
+        foreach ($students as $idx => $st) {
+            $att = $st->attendances->first();
             $rows[] = [
                 'no'           => $idx + 1,
-                'date'         => Carbon::parse($att->date)->translatedFormat('d/m/Y'),
-                'nisn'         => $att->nisn,
-                'name'         => $att->student?->name ?? '-',
-                'classroom'    => $att->student?->classroom?->code ?? '-',
-                'checkin_time' => $att->checkin_time ?? '-',
-                'checkout_time'=> $att->checkout_time ?? '-',
-                'status'       => $att->status,
-                'method'       => $att->method ?? 'Scanner',
-                'notes'        => $att->notes ?? '-',
+                'date'         => Carbon::parse($selectedDate)->translatedFormat('d/m/Y'),
+                'nisn'         => $st->nisn,
+                'name'         => $st->name,
+                'classroom'    => $st->classroom?->code ?? '-',
+                'checkin_time' => $att?->checkin_time ?? '-',
+                'checkout_time'=> $att?->checkout_time ?? '-',
+                'status'       => $att?->status ?? 'Belum Presensi',
+                'method'       => $att ? str_replace('_', ' ', $att->method ?? 'Scanner') : 'Belum Scan',
+                'notes'        => $att?->notes ?? '-',
             ];
         }
 
@@ -221,29 +245,49 @@ class AttendanceController extends Controller
         $selectedDate = $request->get('date', Carbon::today('Asia/Jakarta')->format('Y-m-d'));
         $selectedClassroom = $request->get('classroom_id', 'all');
         $selectedStatus = $request->get('status', 'all');
-        $search = $request->get('search');
+        $search = trim($request->get('search', ''));
 
-        $query = Attendance::with(['student.classroom', 'operator'])->whereDate('date', $selectedDate);
+        $query = Student::with([
+            'classroom',
+            'attendances' => function ($q) use ($selectedDate) {
+                $q->whereDate('date', $selectedDate)->with('operator');
+            }
+        ])->where('status', 'active');
 
         if ($selectedClassroom !== 'all') {
-            $query->whereHas('student', function ($q) use ($selectedClassroom) {
-                $q->where('classroom_id', $selectedClassroom);
-            });
+            $query->where('classroom_id', $selectedClassroom);
         }
-        if ($selectedStatus !== 'all') {
-            $query->where('status', $selectedStatus);
-        }
-        if ($search) {
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('nisn', 'like', "%{$search}%")
-                  ->orWhereHas('student', function ($sq) use ($search) {
-                      $sq->where('name', 'like', "%{$search}%");
-                  });
+                  ->orWhere('name', 'like', "%{$search}%");
+            });
+        }
+        if ($selectedStatus === 'Belum') {
+            $query->whereDoesntHave('attendances', function ($q) use ($selectedDate) {
+                $q->whereDate('date', $selectedDate);
+            });
+        } elseif ($selectedStatus !== 'all') {
+            $query->whereHas('attendances', function ($q) use ($selectedDate, $selectedStatus) {
+                $q->whereDate('date', $selectedDate)->where('status', $selectedStatus);
             });
         }
 
-        $attendances = $query->orderBy('updated_at', 'desc')->get();
+        $students = $query->orderBy('classroom_id')->orderBy('name')->get();
         $currentClassroom = $selectedClassroom !== 'all' ? Classroom::find($selectedClassroom) : null;
+
+        $attendances = $students->map(function ($student) {
+            $att = $student->attendances->first();
+            return (object) [
+                'nisn'          => $student->nisn,
+                'student'       => $student,
+                'checkin_time'  => $att?->checkin_time ?? '-',
+                'checkout_time' => $att?->checkout_time ?? '-',
+                'status'        => $att?->status ?? 'Belum Hadir',
+                'method'        => $att ? str_replace('_', ' ', $att->method ?? 'Scanner') : 'Belum Scan',
+                'notes'         => $att?->notes ?? '-',
+            ];
+        });
 
         ActivityLog::record('EXPORT_PDF', 'Presensi Siswa', 'Mengunduh PDF presensi tanggal ' . $selectedDate);
 

@@ -54,8 +54,10 @@
                         <span class="badge" style="background-color: #eff6ff; color: #1d4ed8;">IZIN</span>
                     @elseif($att->status === 'Sakit')
                         <span class="badge" style="background-color: #fdf2f8; color: #be185d;">SAKIT</span>
-                    @else
+                    @elseif($att->status === 'Alpa')
                         <span class="badge" style="background-color: #fef2f2; color: #b91c1c;">ALPA</span>
+                    @else
+                        <span class="badge" style="background-color: #f1f5f9; color: #475569;">BELUM HADIR</span>
                     @endif
                 </td>
                 <td style="font-size: 7.5pt; text-transform: capitalize;">{{ str_replace('_', ' ', $att->method ?? 'Scanner') }}</td>

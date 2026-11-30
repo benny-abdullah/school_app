@@ -114,6 +114,7 @@
                         <option value="Izin" {{ $selectedStatus === 'Izin' ? 'selected' : '' }}>Izin</option>
                         <option value="Sakit" {{ $selectedStatus === 'Sakit' ? 'selected' : '' }}>Sakit</option>
                         <option value="Alpa" {{ $selectedStatus === 'Alpa' ? 'selected' : '' }}>Alpa</option>
+                        <option value="Belum" {{ $selectedStatus === 'Belum' ? 'selected' : '' }}>Belum Scan / Belum Presensi</option>
                     </select>
                 </div>
 
@@ -151,79 +152,104 @@
                         <th class="py-3 px-4 text-center">Status Kehadiran</th>
                         <th class="py-3 px-4">Metode & Petugas</th>
                         <th class="py-3 px-4">Catatan / Keterangan</th>
+                        <th class="py-3 px-4 text-center w-20">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    @forelse($attendances as $idx => $att)
-                        <tr class="hover:bg-slate-50/80 transition">
+                    @forelse($students as $idx => $student)
+                        @php
+                            $att = $student->attendances->first();
+                        @endphp
+                        <tr class="hover:bg-slate-50/80 transition {{ !$att ? 'bg-slate-50/20' : '' }}">
                             <td class="py-3 px-4 text-center text-slate-400 font-mono">
-                                {{ $attendances->firstItem() + $idx }}
+                                {{ $students->firstItem() + $idx }}
                             </td>
                             <td class="py-3 px-4">
                                 <div class="flex items-center gap-2.5">
-                                    @if($att->student?->photo)
-                                        <img src="{{ asset('storage/' . $att->student->photo) }}" class="w-7 h-7 rounded-full object-cover border border-slate-200" alt="">
+                                    @if($student->photo)
+                                        <img src="{{ asset('storage/' . $student->photo) }}" class="w-7 h-7 rounded-full object-cover border border-slate-200" alt="">
                                     @else
                                         <div class="w-7 h-7 rounded-full bg-rose-50 text-rose-600 font-bold text-xs flex items-center justify-center border border-rose-100">
-                                            {{ substr($att->student?->name ?? 'S', 0, 1) }}
+                                            {{ substr($student->name, 0, 1) }}
                                         </div>
                                     @endif
-                                    <div class="font-bold text-slate-900">{{ $att->student?->name ?? 'Siswa Terhapus' }}</div>
+                                    <div>
+                                        <div class="font-bold text-slate-900">{{ $student->name }}</div>
+                                        <div class="text-[10px] text-slate-400">{{ $student->gender == 'L' ? 'Laki-laki' : 'Perempuan' }}</div>
+                                    </div>
                                 </div>
                             </td>
                             <td class="py-3 px-4">
-                                <span class="font-mono text-slate-700 font-semibold">{{ $att->nisn }}</span>
-                                <span class="block text-[10px] text-slate-400 font-bold">Kelas {{ $att->student?->classroom?->code ?? '-' }}</span>
+                                <span class="font-mono text-slate-700 font-semibold">{{ $student->nisn }}</span>
+                                <span class="block text-[10px] text-slate-400 font-bold">Kelas {{ $student->classroom?->code ?? '-' }}</span>
                             </td>
                             <td class="py-3 px-4 text-center font-mono text-slate-700">
-                                {{ $att->checkin_time ?? '-' }}
+                                {{ $att?->checkin_time ?? '-' }}
                             </td>
                             <td class="py-3 px-4 text-center font-mono text-slate-500">
-                                {{ $att->checkout_time ?? '-' }}
+                                {{ $att?->checkout_time ?? '-' }}
                             </td>
                             <td class="py-3 px-4 text-center">
-                                @if($att->status === 'Hadir')
-                                    <span class="status-badge status-hadir">
-                                        <i class="bi bi-check-circle-fill"></i> Hadir Tepat
-                                    </span>
-                                @elseif($att->status === 'Terlambat')
-                                    <span class="status-badge status-terlambat">
-                                        <i class="bi bi-exclamation-triangle-fill"></i> Terlambat {{ $att->late_minutes ? "({$att->late_minutes}m)" : '' }}
-                                    </span>
-                                @elseif($att->status === 'Izin')
-                                    <span class="status-badge status-izin">
-                                        <i class="bi bi-envelope-paper-fill"></i> Izin
-                                    </span>
-                                @elseif($att->status === 'Sakit')
-                                    <span class="status-badge status-sakit">
-                                        <i class="bi bi-bandaid-fill"></i> Sakit
-                                    </span>
+                                @if($att)
+                                    @if($att->status === 'Hadir')
+                                        <span class="status-badge status-hadir">
+                                            <i class="bi bi-check-circle-fill"></i> Hadir Tepat
+                                        </span>
+                                    @elseif($att->status === 'Terlambat')
+                                        <span class="status-badge status-terlambat">
+                                            <i class="bi bi-exclamation-triangle-fill"></i> Terlambat {{ $att->late_minutes ? "({$att->late_minutes}m)" : '' }}
+                                        </span>
+                                    @elseif($att->status === 'Izin')
+                                        <span class="status-badge status-izin">
+                                            <i class="bi bi-envelope-paper-fill"></i> Izin
+                                        </span>
+                                    @elseif($att->status === 'Sakit')
+                                        <span class="status-badge status-sakit">
+                                            <i class="bi bi-bandaid-fill"></i> Sakit
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                                            <i class="bi bi-x-circle-fill"></i> Alpa
+                                        </span>
+                                    @endif
                                 @else
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-                                        <i class="bi bi-x-circle-fill"></i> Alpa
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 shadow-2xs">
+                                        <i class="bi bi-clock-history text-slate-400"></i> Belum Scan
                                     </span>
                                 @endif
                             </td>
                             <td class="py-3 px-4 text-slate-600">
-                                <div class="font-medium text-[11px] capitalize">
-                                    <i class="bi bi-upc-scan text-slate-400"></i> {{ str_replace('_', ' ', $att->method ?? 'Scanner') }}
-                                </div>
-                                @if($att->operator)
-                                    <div class="text-[10px] text-slate-400">Oleh: {{ $att->operator->name }}</div>
+                                @if($att)
+                                    <div class="font-medium text-[11px] capitalize">
+                                        <i class="bi bi-upc-scan text-slate-400"></i> {{ str_replace('_', ' ', $att->method ?? 'Scanner') }}
+                                    </div>
+                                    @if($att->operator)
+                                        <div class="text-[10px] text-slate-400">Oleh: {{ $att->operator->name }}</div>
+                                    @endif
+                                @else
+                                    <span class="text-slate-400 italic text-[11px]">Belum Ada Presensi</span>
                                 @endif
                             </td>
                             <td class="py-3 px-4 text-slate-500">
-                                {{ $att->notes ?? '-' }}
+                                {{ $att?->notes ?? '-' }}
+                            </td>
+                            <td class="py-3 px-4 text-center">
+                                <button type="button" 
+                                    onclick="openQuickAttendanceModal('{{ $student->id }}', '{{ addslashes($student->name) }}', '{{ $student->nisn }}', '{{ $att?->status ?? 'Izin' }}')" 
+                                    class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer text-xs" 
+                                    title="Catat / Koreksi Presensi Siswa">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-12 text-slate-400">
+                            <td colspan="9" class="text-center py-12 text-slate-400">
                                 <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2 text-xl">
-                                    <i class="bi bi-calendar-x"></i>
+                                    <i class="bi bi-person-x"></i>
                                 </div>
-                                <p class="text-sm font-bold text-slate-700">Belum ada rekaman presensi pada tanggal ini</p>
-                                <p class="text-xs text-slate-400 mt-0.5">Siswa belum melakukan tap scan gerbang atau filter tidak menghasilkan data</p>
+                                <p class="text-sm font-bold text-slate-700">Tidak ada data siswa ditemukan</p>
+                                <p class="text-xs text-slate-400 mt-0.5">Silakan sesuaikan kriteria pencarian atau filter rombel</p>
                             </td>
                         </tr>
                     @endforelse
@@ -232,9 +258,9 @@
         </div>
 
         <!-- Pagination -->
-        @if($attendances->hasPages())
+        @if($students->hasPages())
             <div class="p-4 border-t border-slate-100 bg-slate-50/50">
-                {{ $attendances->links() }}
+                {{ $students->links() }}
             </div>
         @endif
     </div>
@@ -331,6 +357,18 @@ function openManualAttendanceModal() {
 function closeManualAttendanceModal() {
     document.getElementById('manualAttendanceModal').classList.add('hidden');
     document.body.classList.remove('overflow-hidden');
+}
+function openQuickAttendanceModal(studentId, studentName, nisn, status) {
+    const modal = document.getElementById('manualAttendanceModal');
+    const select = modal.querySelector('select[name="student_id"]');
+    if (select && studentId) {
+        select.value = studentId;
+    }
+    const statusSelect = modal.querySelector('select[name="status"]');
+    if (statusSelect && status && status !== 'Belum') {
+        statusSelect.value = status;
+    }
+    openManualAttendanceModal();
 }
 </script>
 @endpush
